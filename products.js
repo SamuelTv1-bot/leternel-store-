@@ -140,15 +140,18 @@
                 query("[data-featured-products]"),
 
             shopGrid:
+                getById("main-product-grid") ||
                 getById("shop-products-grid") ||
                 query("[data-shop-products]") ||
                 query(".shop-product-grid"),
 
             shopSkeleton:
+                getById("products-loading") ||
                 getById("shop-products-skeleton") ||
                 query("[data-products-skeleton]"),
 
             shopEmpty:
+                getById("empty-products") ||
                 getById("shop-empty-state") ||
                 query("[data-products-empty]"),
 
@@ -157,8 +160,15 @@
                 query("[data-product-count]"),
 
             sortSelect:
+                getById("sort-products") ||
                 getById("product-sort") ||
                 query("[data-product-sort]"),
+
+            categorySelect:
+                getById("filter-category"),
+
+            priceRangeSelect:
+                getById("filter-price"),
 
             categoryFilters: queryAll(
                 "[data-filter-category]"
@@ -189,12 +199,14 @@
             ),
 
             activeFilters:
+                getById("active-filters") ||
                 getById("active-filter-chips") ||
                 query("[data-active-filters]"),
 
             pagination:
                 getById("shop-pagination") ||
-                query("[data-product-pagination]"),
+                query("[data-product-pagination]") ||
+                query(".pagination"),
 
             productPage:
                 getById("product-page") ||
@@ -691,6 +703,7 @@
                     "desc"
                 );
 
+            case "latest":
             case "newest":
                 return reference.orderBy(
                     "createdAt",
@@ -1426,8 +1439,16 @@
         }
 
         try {
+            if (Products.elements.shopSkeleton) {
+                Products.elements.shopSkeleton.hidden = false;
+            }
+
             const products =
                 await fetchProducts(options);
+
+            if (Products.elements.shopSkeleton) {
+                Products.elements.shopSkeleton.hidden = true;
+            }
 
             renderProductGrid(
                 Products.elements.shopGrid,
@@ -1443,10 +1464,19 @@
                     products.length > 0;
             }
         } catch (error) {
+            if (Products.elements.shopSkeleton) {
+                Products.elements.shopSkeleton.hidden = true;
+            }
+
             if (Products.elements.shopEmpty) {
                 Products.elements.shopEmpty.hidden =
                     false;
             }
+
+            console.error(
+                "[Products] Unable to render shop products:",
+                error
+            );
         }
     }
 
@@ -2294,9 +2324,30 @@
                     : Products.state.filters.maxPrice;
         }
 
+        if (Products.elements.categorySelect) {
+            Products.elements.categorySelect.value =
+                Products.state.filters.category || "all";
+        }
+
+        if (Products.elements.priceRangeSelect) {
+            const min = Products.state.filters.minPrice;
+            const max = Products.state.filters.maxPrice;
+            let range = "all";
+
+            if (min === 500 && max === null) {
+                range = "500";
+            } else if (min !== null && max !== null) {
+                range = String(min) + "-" + String(max);
+            }
+
+            Products.elements.priceRangeSelect.value = range;
+        }
+
         if (Products.elements.sortSelect) {
             Products.elements.sortSelect.value =
-                Products.state.sort;
+                Products.state.sort === "newest"
+                    ? "latest"
+                    : Products.state.sort;
         }
     }
 
@@ -3135,13 +3186,66 @@
             );
         }
 
+        if (Products.elements.categorySelect) {
+            Products.elements.categorySelect.addEventListener(
+                "change",
+                function () {
+                    const selectedCategory =
+                        Products.elements.categorySelect.value;
+
+                    setFilter(
+                        "category",
+                        selectedCategory === "all"
+                            ? ""
+                            : selectedCategory
+                    );
+
+                    syncFilterControls();
+                }
+            );
+        }
+
+        if (Products.elements.priceRangeSelect) {
+            Products.elements.priceRangeSelect.addEventListener(
+                "change",
+                function () {
+                    const range =
+                        Products.elements.priceRangeSelect.value;
+
+                    const bounds = {
+                        minPrice: null,
+                        maxPrice: null
+                    };
+
+                    if (range && range !== "all") {
+                        if (range === "500") {
+                            bounds.minPrice = 500;
+                        } else {
+                            const parts = range.split("-");
+                            bounds.minPrice = toNumber(parts[0], null);
+                            bounds.maxPrice = toNumber(parts[1], null);
+                        }
+                    }
+
+                    Products.state.filters.minPrice = bounds.minPrice;
+                    Products.state.filters.maxPrice = bounds.maxPrice;
+                    Products.state.currentPage = 1;
+                    Products.state.pageCursors = {};
+
+                    renderShopProducts({ page: 1 });
+                    updateShopQueryString();
+                }
+            );
+        }
+
         if (Products.elements.sortSelect) {
             Products.elements.sortSelect.addEventListener(
                 "change",
                 function () {
                     Products.state.sort =
-                        Products.elements.sortSelect
-                            .value;
+                        Products.elements.sortSelect.value === "latest"
+                            ? "newest"
+                            : Products.elements.sortSelect.value;
 
                     Products.state.currentPage = 1;
                     Products.state.pageCursors = {};
