@@ -1878,7 +1878,6 @@ ADMIN DASHBOARD
                 <input type="hidden" name="slug">
                 <input type="hidden" name="sku">
                 <input type="hidden" name="collection">
-                <input type="hidden" name="compareAtPrice" value="0">
                 <input type="hidden" name="currency" value="NGN">
 
                 <div class="admin-grid admin-product-publication">
@@ -1905,8 +1904,10 @@ ADMIN DASHBOARD
 
                     <input
                         id="product-discount"
+                        name="compareAtPrice"
                         type="number"
-                        placeholder="Discount %">
+                        min="0"
+                        placeholder="Compare-at Price (optional)">
 
                 </div>
 
