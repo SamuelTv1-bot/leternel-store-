@@ -140,15 +140,18 @@
                 query("[data-featured-products]"),
 
             shopGrid:
+                getById("main-product-grid") ||
                 getById("shop-products-grid") ||
                 query("[data-shop-products]") ||
                 query(".shop-product-grid"),
 
             shopSkeleton:
+                getById("products-loading") ||
                 getById("shop-products-skeleton") ||
                 query("[data-products-skeleton]"),
 
             shopEmpty:
+                getById("empty-products") ||
                 getById("shop-empty-state") ||
                 query("[data-products-empty]"),
 
@@ -157,8 +160,15 @@
                 query("[data-product-count]"),
 
             sortSelect:
+                getById("sort-products") ||
                 getById("product-sort") ||
                 query("[data-product-sort]"),
+
+            categorySelect:
+                getById("filter-category"),
+
+            priceRangeSelect:
+                getById("filter-price"),
 
             categoryFilters: queryAll(
                 "[data-filter-category]"
@@ -189,26 +199,31 @@
             ),
 
             activeFilters:
+                getById("active-filters") ||
                 getById("active-filter-chips") ||
                 query("[data-active-filters]"),
 
             pagination:
                 getById("shop-pagination") ||
-                query("[data-product-pagination]"),
+                query("[data-product-pagination]") ||
+                query(".pagination"),
 
             productPage:
                 getById("product-page") ||
                 query('[data-page="product"]'),
 
             productTitle:
+                getById("detail-title") ||
                 getById("product-detail-title") ||
                 query("[data-product-title]"),
 
             productCategory:
+                getById("detail-category") ||
                 getById("product-detail-category") ||
                 query("[data-product-category]"),
 
             productPrice:
+                getById("detail-price") ||
                 getById("product-detail-price") ||
                 query("[data-product-price]"),
 
@@ -217,14 +232,16 @@
                 query("[data-product-old-price]"),
 
             productDescription:
+                getById("detail-description") ||
                 getById("product-detail-description") ||
                 query("[data-product-description]"),
 
             productMainImage:
-                getById("product-main-image") ||
+                getById("detail-main-image") ||
                 query("[data-product-main-image]"),
 
             productThumbnails:
+                getById("thumbnail-list") ||
                 getById("product-thumbnails") ||
                 query("[data-product-thumbnails]"),
 
@@ -233,18 +250,22 @@
                 query("[data-product-badge]"),
 
             productRating:
+                getById("product-stars") ||
                 getById("product-detail-rating") ||
                 query("[data-product-rating]"),
 
             productReviewCount:
+                getById("review-count") ||
                 getById("product-review-count") ||
                 query("[data-product-review-count]"),
 
             productSizes:
+                getById("size-options") ||
                 getById("product-size-options") ||
                 query("[data-product-sizes]"),
 
             productColors:
+                getById("colour-options") ||
                 getById("product-color-options") ||
                 query("[data-product-colors]"),
 
@@ -269,16 +290,25 @@
                 query("[data-product-shipping]"),
 
             addToCartButton:
+                getById("addToBagBtn") ||
                 getById("add-to-cart-button") ||
                 query("[data-add-current-product]"),
 
             buyNowButton:
+                getById("buyNowBtn") ||
                 getById("buy-now-button") ||
                 query("[data-buy-current-product]"),
 
             productQuantity:
+                getById("product-qty") ||
                 getById("product-quantity") ||
                 query("[data-product-quantity]"),
+
+            quantityMinus:
+                getById("qty-minus"),
+
+            quantityPlus:
+                getById("qty-plus"),
 
             relatedGrid:
                 getById("related-products-grid") ||
@@ -691,6 +721,7 @@
                     "desc"
                 );
 
+            case "latest":
             case "newest":
                 return reference.orderBy(
                     "createdAt",
@@ -1426,8 +1457,16 @@
         }
 
         try {
+            if (Products.elements.shopSkeleton) {
+                Products.elements.shopSkeleton.hidden = false;
+            }
+
             const products =
                 await fetchProducts(options);
+
+            if (Products.elements.shopSkeleton) {
+                Products.elements.shopSkeleton.hidden = true;
+            }
 
             renderProductGrid(
                 Products.elements.shopGrid,
@@ -1443,10 +1482,19 @@
                     products.length > 0;
             }
         } catch (error) {
+            if (Products.elements.shopSkeleton) {
+                Products.elements.shopSkeleton.hidden = true;
+            }
+
             if (Products.elements.shopEmpty) {
                 Products.elements.shopEmpty.hidden =
                     false;
             }
+
+            console.error(
+                "[Products] Unable to render shop products:",
+                error
+            );
         }
     }
 
@@ -1751,6 +1799,14 @@
         renderSizeOptions(product);
         renderColorOptions(product);
 
+        if (Products.elements.productQuantity) {
+            Products.elements.productQuantity.min = "1";
+            Products.elements.productQuantity.max = String(
+                Math.max(1, product.inventory)
+            );
+            Products.elements.productQuantity.value = "1";
+        }
+
         if (Products.elements.addToCartButton) {
             Products.elements.addToCartButton.disabled =
                 !product.inStock;
@@ -1879,7 +1935,7 @@
             return 1;
         }
 
-        return Math.max(
+        const requested = Math.max(
             1,
             toNumber(
                 Products.elements.productQuantity.value ||
@@ -1887,6 +1943,12 @@
                 1
             )
         );
+
+        const available = Products.state.currentProduct
+            ? Math.max(1, Products.state.currentProduct.inventory)
+            : requested;
+
+        return Math.min(requested, available);
     }
 
     function findSelectedVariant(product) {
@@ -2294,9 +2356,30 @@
                     : Products.state.filters.maxPrice;
         }
 
+        if (Products.elements.categorySelect) {
+            Products.elements.categorySelect.value =
+                Products.state.filters.category || "all";
+        }
+
+        if (Products.elements.priceRangeSelect) {
+            const min = Products.state.filters.minPrice;
+            const max = Products.state.filters.maxPrice;
+            let range = "all";
+
+            if (min === 500 && max === null) {
+                range = "500";
+            } else if (min !== null && max !== null) {
+                range = String(min) + "-" + String(max);
+            }
+
+            Products.elements.priceRangeSelect.value = range;
+        }
+
         if (Products.elements.sortSelect) {
             Products.elements.sortSelect.value =
-                Products.state.sort;
+                Products.state.sort === "newest"
+                    ? "latest"
+                    : Products.state.sort;
         }
     }
 
@@ -3135,13 +3218,66 @@
             );
         }
 
+        if (Products.elements.categorySelect) {
+            Products.elements.categorySelect.addEventListener(
+                "change",
+                function () {
+                    const selectedCategory =
+                        Products.elements.categorySelect.value;
+
+                    setFilter(
+                        "category",
+                        selectedCategory === "all"
+                            ? ""
+                            : selectedCategory
+                    );
+
+                    syncFilterControls();
+                }
+            );
+        }
+
+        if (Products.elements.priceRangeSelect) {
+            Products.elements.priceRangeSelect.addEventListener(
+                "change",
+                function () {
+                    const range =
+                        Products.elements.priceRangeSelect.value;
+
+                    const bounds = {
+                        minPrice: null,
+                        maxPrice: null
+                    };
+
+                    if (range && range !== "all") {
+                        if (range === "500") {
+                            bounds.minPrice = 500;
+                        } else {
+                            const parts = range.split("-");
+                            bounds.minPrice = toNumber(parts[0], null);
+                            bounds.maxPrice = toNumber(parts[1], null);
+                        }
+                    }
+
+                    Products.state.filters.minPrice = bounds.minPrice;
+                    Products.state.filters.maxPrice = bounds.maxPrice;
+                    Products.state.currentPage = 1;
+                    Products.state.pageCursors = {};
+
+                    renderShopProducts({ page: 1 });
+                    updateShopQueryString();
+                }
+            );
+        }
+
         if (Products.elements.sortSelect) {
             Products.elements.sortSelect.addEventListener(
                 "change",
                 function () {
                     Products.state.sort =
-                        Products.elements.sortSelect
-                            .value;
+                        Products.elements.sortSelect.value === "latest"
+                            ? "newest"
+                            : Products.elements.sortSelect.value;
 
                     Products.state.currentPage = 1;
                     Products.state.pageCursors = {};
@@ -3252,6 +3388,33 @@
                     });
 
                     option.classList.add("active");
+                }
+            );
+        }
+
+        if (Products.elements.quantityMinus && Products.elements.productQuantity) {
+            Products.elements.quantityMinus.addEventListener(
+                "click",
+                function () {
+                    const current = getSelectedQuantity();
+                    Products.elements.productQuantity.value = String(
+                        Math.max(1, current - 1)
+                    );
+                }
+            );
+        }
+
+        if (Products.elements.quantityPlus && Products.elements.productQuantity) {
+            Products.elements.quantityPlus.addEventListener(
+                "click",
+                function () {
+                    const current = getSelectedQuantity();
+                    const maximum = Products.state.currentProduct
+                        ? Math.max(1, Products.state.currentProduct.inventory)
+                        : current + 1;
+                    Products.elements.productQuantity.value = String(
+                        Math.min(maximum, current + 1)
+                    );
                 }
             );
         }
