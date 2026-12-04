@@ -1848,6 +1848,7 @@
             sku: product.sku,
             category: product.category,
             brand: product.brand,
+            inventory: product.inventory,
             collection: product.collection,
             price: product.price,
             compareAtPrice:
