@@ -304,6 +304,12 @@
                 getById("product-quantity") ||
                 query("[data-product-quantity]"),
 
+            quantityMinus:
+                getById("qty-minus"),
+
+            quantityPlus:
+                getById("qty-plus"),
+
             relatedGrid:
                 getById("related-products-grid") ||
                 query("[data-related-products]"),
@@ -1793,6 +1799,14 @@
         renderSizeOptions(product);
         renderColorOptions(product);
 
+        if (Products.elements.productQuantity) {
+            Products.elements.productQuantity.min = "1";
+            Products.elements.productQuantity.max = String(
+                Math.max(1, product.inventory)
+            );
+            Products.elements.productQuantity.value = "1";
+        }
+
         if (Products.elements.addToCartButton) {
             Products.elements.addToCartButton.disabled =
                 !product.inStock;
@@ -1921,7 +1935,7 @@
             return 1;
         }
 
-        return Math.max(
+        const requested = Math.max(
             1,
             toNumber(
                 Products.elements.productQuantity.value ||
@@ -1929,6 +1943,12 @@
                 1
             )
         );
+
+        const available = Products.state.currentProduct
+            ? Math.max(1, Products.state.currentProduct.inventory)
+            : requested;
+
+        return Math.min(requested, available);
     }
 
     function findSelectedVariant(product) {
@@ -3368,6 +3388,33 @@
                     });
 
                     option.classList.add("active");
+                }
+            );
+        }
+
+        if (Products.elements.quantityMinus && Products.elements.productQuantity) {
+            Products.elements.quantityMinus.addEventListener(
+                "click",
+                function () {
+                    const current = getSelectedQuantity();
+                    Products.elements.productQuantity.value = String(
+                        Math.max(1, current - 1)
+                    );
+                }
+            );
+        }
+
+        if (Products.elements.quantityPlus && Products.elements.productQuantity) {
+            Products.elements.quantityPlus.addEventListener(
+                "click",
+                function () {
+                    const current = getSelectedQuantity();
+                    const maximum = Products.state.currentProduct
+                        ? Math.max(1, Products.state.currentProduct.inventory)
+                        : current + 1;
+                    Products.elements.productQuantity.value = String(
+                        Math.min(maximum, current + 1)
+                    );
                 }
             );
         }
