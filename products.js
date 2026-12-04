@@ -213,14 +213,17 @@
                 query('[data-page="product"]'),
 
             productTitle:
+                getById("detail-title") ||
                 getById("product-detail-title") ||
                 query("[data-product-title]"),
 
             productCategory:
+                getById("detail-category") ||
                 getById("product-detail-category") ||
                 query("[data-product-category]"),
 
             productPrice:
+                getById("detail-price") ||
                 getById("product-detail-price") ||
                 query("[data-product-price]"),
 
@@ -229,14 +232,16 @@
                 query("[data-product-old-price]"),
 
             productDescription:
+                getById("detail-description") ||
                 getById("product-detail-description") ||
                 query("[data-product-description]"),
 
             productMainImage:
-                getById("product-main-image") ||
+                getById("detail-main-image") ||
                 query("[data-product-main-image]"),
 
             productThumbnails:
+                getById("thumbnail-list") ||
                 getById("product-thumbnails") ||
                 query("[data-product-thumbnails]"),
 
@@ -245,18 +250,22 @@
                 query("[data-product-badge]"),
 
             productRating:
+                getById("product-stars") ||
                 getById("product-detail-rating") ||
                 query("[data-product-rating]"),
 
             productReviewCount:
+                getById("review-count") ||
                 getById("product-review-count") ||
                 query("[data-product-review-count]"),
 
             productSizes:
+                getById("size-options") ||
                 getById("product-size-options") ||
                 query("[data-product-sizes]"),
 
             productColors:
+                getById("colour-options") ||
                 getById("product-color-options") ||
                 query("[data-product-colors]"),
 
@@ -281,14 +290,17 @@
                 query("[data-product-shipping]"),
 
             addToCartButton:
+                getById("addToBagBtn") ||
                 getById("add-to-cart-button") ||
                 query("[data-add-current-product]"),
 
             buyNowButton:
+                getById("buyNowBtn") ||
                 getById("buy-now-button") ||
                 query("[data-buy-current-product]"),
 
             productQuantity:
+                getById("product-qty") ||
                 getById("product-quantity") ||
                 query("[data-product-quantity]"),
 
