@@ -402,7 +402,6 @@
 
             productForm:
                 getById("admin-product-form") ||
-                getById("product-form") ||
                 query("[data-admin-product-form]"),
 
             productFormTitle:
