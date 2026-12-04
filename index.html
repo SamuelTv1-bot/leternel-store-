@@ -1824,24 +1824,28 @@ ADMIN DASHBOARD
 
             </h3>
 
-            <form id="product-form">
+            <form id="product-form" data-admin-product-form>
 
                 <div class="admin-grid">
 
                     <input
                         id="product-name"
+                        name="name"
                         type="text"
                         placeholder="Product Name"
                         required>
 
                     <input
                         id="product-price"
+                        name="price"
+                        min="0"
                         type="number"
                         placeholder="Price"
                         required>
 
                     <select
-                        id="product-category">
+                        id="product-category"
+                        name="category">
 
                         <option value="menswear">
 
@@ -1865,6 +1869,7 @@ ADMIN DASHBOARD
 
                     <input
                         id="product-brand"
+                        name="brand"
                         type="text"
                         placeholder="Brand">
 
@@ -1872,12 +1877,15 @@ ADMIN DASHBOARD
 
                 <textarea
                     id="product-description"
+                    name="description"
                     placeholder="Product Description"></textarea>
 
                 <div class="admin-grid">
 
                     <input
                         id="product-stock"
+                        name="inventory"
+                        min="0"
                         type="number"
                         placeholder="Stock">
 
@@ -1952,8 +1960,15 @@ ADMIN DASHBOARD
 
                 </div>
 
+                <div
+                    id="admin-image-preview"
+                    class="admin-image-preview"
+                    aria-live="polite"></div>
+
                 <button
                     id="publishProductBtn"
+                    type="submit"
+                    data-admin-product-save
                     class="primary-btn">
 
                     Publish Product
