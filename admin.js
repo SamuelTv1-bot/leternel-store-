@@ -1287,6 +1287,9 @@
             category:
                 data.category || "",
 
+            brand:
+                data.brand || "",
+
             categorySlug:
                 data.categorySlug ||
                 slugify(data.category),
