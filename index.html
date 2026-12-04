@@ -1816,7 +1816,7 @@ ADMIN DASHBOARD
         PRODUCT FORM
         =========================== -->
 
-        <section class="admin-section">
+        <section class="admin-section" data-admin-section="product-form">
 
             <h3>
 
@@ -1824,24 +1824,28 @@ ADMIN DASHBOARD
 
             </h3>
 
-            <form id="product-form">
+            <form id="product-form" data-admin-product-form>
 
                 <div class="admin-grid">
 
                     <input
                         id="product-name"
+                        name="name"
                         type="text"
                         placeholder="Product Name"
                         required>
 
                     <input
                         id="product-price"
+                        name="price"
+                        min="0"
                         type="number"
                         placeholder="Price"
                         required>
 
                     <select
-                        id="product-category">
+                        id="product-category"
+                        name="category">
 
                         <option value="menswear">
 
@@ -1865,26 +1869,45 @@ ADMIN DASHBOARD
 
                     <input
                         id="product-brand"
+                        name="brand"
                         type="text"
                         placeholder="Brand">
 
                 </div>
 
+                <input type="hidden" name="slug">
+                <input type="hidden" name="sku">
+                <input type="hidden" name="collection">
+                <input type="hidden" name="currency" value="NGN">
+
+                <div class="admin-grid admin-product-publication">
+                    <label><input type="checkbox" name="active" checked> Active</label>
+                    <label><input type="checkbox" name="published" checked> Published</label>
+                    <label><input type="checkbox" name="featured"> Featured</label>
+                    <label><input type="checkbox" name="bestseller"> Bestseller</label>
+                    <label><input type="checkbox" name="newArrival"> New arrival</label>
+                </div>
+
                 <textarea
                     id="product-description"
+                    name="description"
                     placeholder="Product Description"></textarea>
 
                 <div class="admin-grid">
 
                     <input
                         id="product-stock"
+                        name="inventory"
+                        min="0"
                         type="number"
                         placeholder="Stock">
 
                     <input
                         id="product-discount"
+                        name="compareAtPrice"
                         type="number"
-                        placeholder="Discount %">
+                        min="0"
+                        placeholder="Compare-at Price (optional)">
 
                 </div>
 
@@ -1952,8 +1975,15 @@ ADMIN DASHBOARD
 
                 </div>
 
+                <div
+                    id="admin-image-preview"
+                    class="admin-image-preview"
+                    aria-live="polite"></div>
+
                 <button
                     id="publishProductBtn"
+                    type="submit"
+                    data-admin-product-save
                     class="primary-btn">
 
                     Publish Product
@@ -1968,7 +1998,7 @@ ADMIN DASHBOARD
         INVENTORY
         =========================== -->
 
-        <section class="admin-section">
+        <section class="admin-section" data-admin-section="products">
 
             <h3>
 

@@ -374,6 +374,7 @@
 
             productsTable:
                 getById("admin-products-table") ||
+                getById("inventoryTable") ||
                 query("[data-admin-products-table]"),
 
             productsEmpty:
@@ -402,6 +403,7 @@
 
             productForm:
                 getById("admin-product-form") ||
+                getById("product-form") ||
                 query("[data-admin-product-form]"),
 
             productFormTitle:
@@ -410,7 +412,12 @@
 
             productImageInput:
                 getById("admin-product-images") ||
+                getById("product-main-image") ||
                 query("[data-admin-product-images]"),
+
+            productImageInputs: queryAll(
+                "#admin-product-images, #product-main-image, #gallery-image-1, #gallery-image-2, #gallery-image-3"
+            ),
 
             productImageDropzone:
                 getById("admin-image-dropzone") ||
@@ -430,6 +437,7 @@
 
             productSaveButton:
                 getById("admin-product-save") ||
+                getById("publishProductBtn") ||
                 query("[data-admin-product-save]"),
 
             productDeleteButton:
@@ -1279,6 +1287,9 @@
             category:
                 data.category || "",
 
+            brand:
+                data.brand || "",
+
             categorySlug:
                 data.categorySlug ||
                 slugify(data.category),
@@ -1836,6 +1847,8 @@
             slug: product.slug,
             sku: product.sku,
             category: product.category,
+            brand: product.brand,
+            inventory: product.inventory,
             collection: product.collection,
             price: product.price,
             compareAtPrice:
@@ -1975,6 +1988,9 @@
 
             category: category,
 
+            brand:
+                getFormValue(form, "brand"),
+
             categorySlug:
                 slugify(category),
 
@@ -2067,12 +2083,12 @@
             return null;
         }
 
-        const productData =
-            collectProductForm();
-
         setProductSaving(true);
 
         try {
+            const productData =
+                collectProductForm();
+
             const productId =
                 Admin.state.editingProduct
                     ? Admin.state.editingProduct.id
@@ -4369,31 +4385,27 @@
             );
         }
 
-        if (Admin.elements.productImageInput) {
-            Admin.elements.productImageInput.addEventListener(
-                "change",
-                function () {
-                    try {
-                        addPendingImageFiles(
-                            Admin.elements
-                                .productImageInput
-                                .files
-                        );
-                    } catch (error) {
-                        app.showToast({
-                            type: "error",
-                            title:
-                                "Image unavailable",
-                            message:
-                                error.message
-                        });
-                    }
+        const imageInputs =
+            Admin.elements.productImageInputs.length
+                ? Admin.elements.productImageInputs
+                : Admin.elements.productImageInput
+                    ? [Admin.elements.productImageInput]
+                    : [];
 
-                    Admin.elements.productImageInput.value =
-                        "";
+        imageInputs.forEach(function (input) {
+            input.addEventListener("change", function () {
+                try {
+                    addPendingImageFiles(input.files);
+                } catch (error) {
+                    app.showToast({
+                        type: "error",
+                        title: "Image unavailable",
+                        message: error.message
+                    });
                 }
-            );
-        }
+                input.value = "";
+            });
+        });
 
         if (Admin.elements.productImageDropzone) {
             Admin.elements.productImageDropzone.addEventListener(
