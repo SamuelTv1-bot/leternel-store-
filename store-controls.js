@@ -525,12 +525,25 @@
                             "#closeAuthBtn",
                             "#goToCheckout",
                             "#logoutBtn",
-                            "#saveProfileBtn"
+                            "#saveProfileBtn",
+                            "#toggle-auth-mode"
                         ].join(",")
                     )
                     : null;
 
             if (!target) {
+                return;
+            }
+
+            /* AUTH MODE SWITCH */
+
+            if (target.id === "toggle-auth-mode") {
+                event.preventDefault();
+                var authModal = byId("authModal");
+                var currentMode = authModal
+                    ? authModal.getAttribute("data-auth-mode")
+                    : "login";
+                setAuthMode(currentMode === "register" ? "login" : "register");
                 return;
             }
 
