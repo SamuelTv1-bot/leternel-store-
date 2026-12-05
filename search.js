@@ -179,7 +179,8 @@
             input:
                 getById("global-search-input") ||
                 query(".global-search-input") ||
-                query("[data-global-search-input]"),
+                query("[data-global-search-input]") ||
+                getById("search-input"),
 
             closeButton:
                 getById("global-search-close") ||
