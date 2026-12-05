@@ -2570,25 +2570,10 @@
                         }
                     );
                 } else {
-                    await firestore
-                        .collection(
-                            settings.customersCollection
-                        )
-                        .doc(
-                            activeCustomer.id
-                        )
-                        .set(
-                            createAnonymizedCustomerPatch(
-                                activeCustomer.id,
-                                getCurrentUserId(
-                                    auth
-                                )
-                            ),
-                            {
-                                merge:
-                                    true
-                            }
-                        );
+                    throw new CustomersControllerError(
+                        "customers/anonymize-service-unavailable",
+                        "Anonymization is disabled until the secure backend account service is connected."
+                    );
                 }
 
                 setStatus(
@@ -2689,14 +2674,10 @@
                         }
                     );
                 } else {
-                    await firestore
-                        .collection(
-                            settings.customersCollection
-                        )
-                        .doc(
-                            customerId
-                        )
-                        .delete();
+                    throw new CustomersControllerError(
+                        "customers/delete-service-unavailable",
+                        "Account deletion is disabled until the secure backend account service is connected."
+                    );
                 }
 
                 setStatus(
