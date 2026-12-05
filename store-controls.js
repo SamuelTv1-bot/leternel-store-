@@ -198,6 +198,12 @@
         var toggleText = byId("auth-toggle-text");
         var toggleLink = byId("toggle-auth-mode");
         var modal = byId("authModal");
+        var nameField = byId("auth-name");
+
+        if (nameField) {
+            nameField.hidden = !register;
+            nameField.required = register;
+        }
 
         if (modal) {
             modal.setAttribute(
