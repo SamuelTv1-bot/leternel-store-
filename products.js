@@ -1217,7 +1217,6 @@
                     Products.config.categoriesCollection
                 )
                 .where("active", "==", true)
-                .orderBy("order", "asc")
                 .get();
 
             Products.state.categories =
@@ -1228,6 +1227,10 @@
                         },
                         documentSnapshot.data()
                     );
+                }).sort(function (a, b) {
+                    const orderA = Number(a.sortOrder ?? a.order ?? 0);
+                    const orderB = Number(b.sortOrder ?? b.order ?? 0);
+                    return orderA - orderB;
                 });
 
             return Products.state.categories;
