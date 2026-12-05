@@ -979,134 +979,37 @@
         showCatalogLoading(true);
 
         try {
-            /*
-             * Client-side filtering requires a broader result set because
-             * Firestore cannot combine arbitrary text, array and range
-             * filters in one simple query.
-             */
-            if (requiresClientFiltering(filters)) {
-                // Keep optional catalogue filters client-side. This avoids
-                // requiring a separate composite index for every combination
-                // of category, collection, stock, price, size and colour.
-                let broadQuery =
-                    buildBaseProductQuery();
+            // Always load the public active/published catalogue without
+            // optional Firestore ordering. Filtering and sorting happen
+            // locally so each sort option does not require another index.
+            const snapshot = await buildBaseProductQuery()
+                .limit(500)
+                .get();
 
-                const snapshot =
-                    await broadQuery.limit(200).get();
+            let products = snapshot.docs.map(normalizeProduct);
 
-                let products =
-                    snapshot.docs.map(normalizeProduct);
-
-                products = applyClientFilters(
-                    products,
-                    filters
-                );
-
-                products = applyClientSorting(
-                    products,
-                    settings.sort ||
-                        Products.state.sort
-                );
-
-                const totalProducts =
-                    products.length;
-
-                const totalPages = Math.max(
-                    1,
-                    Math.ceil(
-                        totalProducts / pageSize
-                    )
-                );
-
-                const startIndex =
-                    (page - 1) * pageSize;
-
-                products = products.slice(
-                    startIndex,
-                    startIndex + pageSize
-                );
-
-                updateCatalogState({
-                    products: products,
-                    page: page,
-                    totalPages: totalPages,
-                    totalProducts: totalProducts,
-                    firstVisible: null,
-                    lastVisible: null
-                });
-
-                return products;
-            }
-
-            let productQuery =
-                applyServerFilters(
-                    buildBaseProductQuery(),
-                    filters
-                );
-
-            productQuery = applySorting(
-                productQuery,
-                settings.sort ||
-                    Products.state.sort
+            products = applyClientFilters(products, filters);
+            products = applyClientSorting(
+                products,
+                settings.sort || Products.state.sort
             );
 
-            if (
-                settings.cursor &&
-                settings.direction === "previous"
-            ) {
-                productQuery = productQuery
-                    .endBefore(settings.cursor)
-                    .limitToLast(pageSize);
-            } else if (settings.cursor) {
-                productQuery = productQuery
-                    .startAfter(settings.cursor)
-                    .limit(pageSize);
-            } else {
-                productQuery =
-                    productQuery.limit(pageSize);
-            }
-
-            const snapshot =
-                await productQuery.get();
-
-            const products =
-                snapshot.docs.map(normalizeProduct);
+            const totalProducts = products.length;
+            const totalPages = Math.max(
+                1,
+                Math.ceil(totalProducts / pageSize)
+            );
+            const startIndex = (page - 1) * pageSize;
+            products = products.slice(startIndex, startIndex + pageSize);
 
             updateCatalogState({
                 products: products,
                 page: page,
-                totalPages:
-                    products.length < pageSize
-                        ? page
-                        : Math.max(
-                              page,
-                              Products.state.totalPages
-                          ),
-
-                totalProducts:
-                    settings.totalProducts ||
-                    Products.state.totalProducts,
-
-                firstVisible:
-                    snapshot.docs.length
-                        ? snapshot.docs[0]
-                        : null,
-
-                lastVisible:
-                    snapshot.docs.length
-                        ? snapshot.docs[
-                              snapshot.docs.length - 1
-                          ]
-                        : null
+                totalPages: totalPages,
+                totalProducts: totalProducts,
+                firstVisible: null,
+                lastVisible: null
             });
-
-            Products.state.pageCursors[page] = {
-                firstVisible:
-                    Products.state.firstVisible,
-
-                lastVisible:
-                    Products.state.lastVisible
-            };
 
             return products;
         } catch (error) {
