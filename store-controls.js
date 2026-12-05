@@ -198,6 +198,12 @@
         var toggleText = byId("auth-toggle-text");
         var toggleLink = byId("toggle-auth-mode");
         var modal = byId("authModal");
+        var nameField = byId("auth-name");
+
+        if (nameField) {
+            nameField.hidden = !register;
+            nameField.required = register;
+        }
 
         if (modal) {
             modal.setAttribute(
@@ -508,15 +514,19 @@
                     ? event.target.closest(
                         [
                             "#wishlistBtn",
+                            "#mobileWishlist",
                             "#openProfile",
+                            "#mobileProfile",
                             "#openCart",
+                            "#mobileCart",
                             "#closeWishlist",
                             "#closeCart",
                             "#closeProfileBtn",
                             "#closeAuthBtn",
                             "#goToCheckout",
                             "#logoutBtn",
-                            "#saveProfileBtn"
+                            "#saveProfileBtn",
+                            "#toggle-auth-mode"
                         ].join(",")
                     )
                     : null;
@@ -525,9 +535,21 @@
                 return;
             }
 
+            /* AUTH MODE SWITCH */
+
+            if (target.id === "toggle-auth-mode") {
+                event.preventDefault();
+                var authModal = byId("authModal");
+                var currentMode = authModal
+                    ? authModal.getAttribute("data-auth-mode")
+                    : "login";
+                setAuthMode(currentMode === "register" ? "login" : "register");
+                return;
+            }
+
             /* WISHLIST BUTTON */
 
-            if (target.id === "wishlistBtn") {
+            if (target.id === "wishlistBtn" || target.id === "mobileWishlist") {
                 event.preventDefault();
                 openWishlist();
                 return;
@@ -535,7 +557,7 @@
 
             /* PROFILE BUTTON */
 
-            if (target.id === "openProfile") {
+            if (target.id === "openProfile" || target.id === "mobileProfile") {
                 event.preventDefault();
                 openProfile();
                 return;
@@ -543,7 +565,7 @@
 
             /* CART BUTTON */
 
-            if (target.id === "openCart") {
+            if (target.id === "openCart" || target.id === "mobileCart") {
                 event.preventDefault();
                 openCart();
                 return;
@@ -659,11 +681,17 @@
                     return;
                 }
 
-                user.updateProfile({
-                    displayName: name
-                        ? name.value.trim()
-                        : ""
-                })
+                var authModule = global.LEternelAuth;
+                var saveProfile = authModule &&
+                    typeof authModule.updateProfile === "function"
+                    ? authModule.updateProfile({
+                        displayName: name ? name.value.trim() : ""
+                    })
+                    : user.updateProfile({
+                        displayName: name ? name.value.trim() : ""
+                    });
+
+                Promise.resolve(saveProfile)
                     .then(function () {
                         fillProfile(user);
 

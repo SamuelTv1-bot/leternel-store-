@@ -1434,18 +1434,45 @@
         }
 
         try {
-            const products =
-                await fetchFeaturedProducts();
+            let products = [];
+
+            try {
+                products = await fetchFeaturedProducts();
+            } catch (featuredError) {
+                console.warn(
+                    "[Products] Featured query failed; loading the public catalogue instead:",
+                    featuredError
+                );
+            }
+
+            /*
+             * Do not leave the homepage blank just because no product has
+             * been marked featured yet (or the featured-only index is not
+             * available). The fallback still enforces the public catalogue
+             * visibility rules: active === true and published === true.
+             */
+            if (!products.length) {
+                const snapshot = await buildBaseProductQuery()
+                    .limit(Products.config.featuredLimit)
+                    .get();
+
+                products = snapshot.docs.map(normalizeProduct);
+            }
 
             renderProductGrid(
                 Products.elements.featuredGrid,
                 products
             );
         } catch (error) {
+            console.error(
+                "[Products] Unable to load homepage products:",
+                error
+            );
+
             Products.elements.featuredGrid.innerHTML =
                 '<div class="account-empty-state">' +
                 '<i class="fa-regular fa-gem"></i>' +
-                "<h3>Featured collection unavailable</h3>" +
+                "<h3>Collection temporarily unavailable</h3>" +
                 "<p>Please return shortly to explore our latest selection.</p>" +
                 "</div>";
         }

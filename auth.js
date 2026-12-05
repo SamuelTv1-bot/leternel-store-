@@ -110,6 +110,7 @@
     function cacheElements() {
         const authModal =
             getById("auth-modal") ||
+            getById("authModal") ||
             query(".auth-modal");
 
         Auth.elements = {
@@ -125,6 +126,7 @@
 
             loginForm:
                 getById("login-form") ||
+                getById("auth-form") ||
                 query('[data-auth-form="login"]'),
 
             registerForm:
@@ -2002,7 +2004,15 @@
         if (Auth.elements.loginForm) {
             Auth.elements.loginForm.addEventListener(
                 "submit",
-                handleLoginSubmit
+                function (event) {
+                    const modal = Auth.elements.authModal;
+                    const mode = modal && modal.getAttribute("data-auth-mode");
+                    if (mode === "register") {
+                        handleRegisterSubmit(event);
+                    } else {
+                        handleLoginSubmit(event);
+                    }
+                }
             );
         }
 
