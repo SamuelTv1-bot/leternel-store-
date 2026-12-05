@@ -758,6 +758,10 @@
         const values = filters || {};
 
         return Boolean(
+            values.category ||
+            values.collection ||
+            values.featured ||
+            values.inStock ||
             values.search ||
             values.sizes.length ||
             values.colors.length ||
@@ -770,6 +774,28 @@
         const values = filters || Products.state.filters;
 
         return products.filter(function (product) {
+            if (
+                values.category &&
+                product.categorySlug !== slugify(values.category)
+            ) {
+                return false;
+            }
+
+            if (
+                values.collection &&
+                product.collectionSlug !== slugify(values.collection)
+            ) {
+                return false;
+            }
+
+            if (values.featured && !product.featured) {
+                return false;
+            }
+
+            if (values.inStock && !product.inStock) {
+                return false;
+            }
+
             if (values.search) {
                 const searchValue =
                     values.search.toLowerCase();
@@ -959,11 +985,11 @@
              * filters in one simple query.
              */
             if (requiresClientFiltering(filters)) {
+                // Keep optional catalogue filters client-side. This avoids
+                // requiring a separate composite index for every combination
+                // of category, collection, stock, price, size and colour.
                 let broadQuery =
-                    applyServerFilters(
-                        buildBaseProductQuery(),
-                        filters
-                    );
+                    buildBaseProductQuery();
 
                 const snapshot =
                     await broadQuery.limit(200).get();
@@ -1191,7 +1217,6 @@
                     Products.config.categoriesCollection
                 )
                 .where("active", "==", true)
-                .orderBy("order", "asc")
                 .get();
 
             Products.state.categories =
@@ -1202,6 +1227,10 @@
                         },
                         documentSnapshot.data()
                     );
+                }).sort(function (a, b) {
+                    const orderA = Number(a.sortOrder ?? a.order ?? 0);
+                    const orderB = Number(b.sortOrder ?? b.order ?? 0);
+                    return orderA - orderB;
                 });
 
             return Products.state.categories;
