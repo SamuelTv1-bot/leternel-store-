@@ -1523,19 +1523,30 @@ AUTH MODAL
             id="auth-form">
 
             <input
+                id="auth-name"
+                name="name"
+                type="text"
+                placeholder="Full Name"
+                autocomplete="name"
+                hidden>
+
+            <input
                 id="auth-email"
+                name="email"
                 type="email"
                 placeholder="Email Address"
                 required>
 
             <input
                 id="auth-password"
+                name="password"
                 type="password"
                 placeholder="Password"
                 required>
 
             <button
                 id="auth-submit"
+                type="submit"
                 class="primary-btn">
 
                 Sign In
@@ -1543,6 +1554,13 @@ AUTH MODAL
             </button>
 
         </form>
+
+        <button
+            type="button"
+            class="google-signin-btn"
+            data-google-signin>
+            Continue with Google
+        </button>
 
         <p>
 
