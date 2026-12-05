@@ -251,10 +251,10 @@
         50;
 
     const DEFAULT_CURRENCY =
-        "GBP";
+        "NGN";
 
     const DEFAULT_LOCALE =
-        "en-GB";
+        "en-NG";
 
     const CUSTOMER_STATUSES =
         Object.freeze([
