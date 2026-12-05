@@ -2511,26 +2511,9 @@
                                 }
                             );
                         } else {
-                            await updateOrder(
-                                activeOrder.id,
-                                {
-                                    refundedMinor:
-                                        activeOrder.refundedMinor +
-                                        amountMinor,
-
-                                    paymentStatus:
-                                        amountMinor ===
-                                        remaining
-                                            ? "refunded"
-                                            : "partially-refunded",
-
-                                    status:
-                                        amountMinor ===
-                                        remaining
-                                            ? "refunded"
-                                            : activeOrder.status
-                                },
-                                "Refund recorded."
+                            throw new OrdersControllerError(
+                                "orders/refund-service-unavailable",
+                                "Refunds are disabled until the secure payment refund service is connected."
                             );
                         }
 
@@ -2578,19 +2561,9 @@
                                 }
                             );
                         } else {
-                            await updateOrder(
-                                activeOrder.id,
-                                {
-                                    status:
-                                        "cancelled",
-
-                                    cancelledAt:
-                                        createServerTimestamp(),
-
-                                    cancellationReason:
-                                        "Cancelled from admin console."
-                                },
-                                "Order cancelled."
+                            throw new OrdersControllerError(
+                                "orders/cancellation-service-unavailable",
+                                "Order cancellation is disabled until the secure backend cancellation service is connected."
                             );
                         }
 
