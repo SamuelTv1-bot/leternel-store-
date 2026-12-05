@@ -71,10 +71,10 @@
         });
 
     const DEFAULT_CURRENCY =
-        "GBP";
+        "NGN";
 
     const DEFAULT_LOCALE =
-        "en-GB";
+        "en-NG";
 
     const DEFAULT_RECENT_ORDER_LIMIT =
         8;
