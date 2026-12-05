@@ -508,8 +508,11 @@
                     ? event.target.closest(
                         [
                             "#wishlistBtn",
+                            "#mobileWishlist",
                             "#openProfile",
+                            "#mobileProfile",
                             "#openCart",
+                            "#mobileCart",
                             "#closeWishlist",
                             "#closeCart",
                             "#closeProfileBtn",
@@ -527,7 +530,7 @@
 
             /* WISHLIST BUTTON */
 
-            if (target.id === "wishlistBtn") {
+            if (target.id === "wishlistBtn" || target.id === "mobileWishlist") {
                 event.preventDefault();
                 openWishlist();
                 return;
@@ -535,7 +538,7 @@
 
             /* PROFILE BUTTON */
 
-            if (target.id === "openProfile") {
+            if (target.id === "openProfile" || target.id === "mobileProfile") {
                 event.preventDefault();
                 openProfile();
                 return;
@@ -543,7 +546,7 @@
 
             /* CART BUTTON */
 
-            if (target.id === "openCart") {
+            if (target.id === "openCart" || target.id === "mobileCart") {
                 event.preventDefault();
                 openCart();
                 return;
@@ -659,11 +662,17 @@
                     return;
                 }
 
-                user.updateProfile({
-                    displayName: name
-                        ? name.value.trim()
-                        : ""
-                })
+                var authModule = global.LEternelAuth;
+                var saveProfile = authModule &&
+                    typeof authModule.updateProfile === "function"
+                    ? authModule.updateProfile({
+                        displayName: name ? name.value.trim() : ""
+                    })
+                    : user.updateProfile({
+                        displayName: name ? name.value.trim() : ""
+                    });
+
+                Promise.resolve(saveProfile)
                     .then(function () {
                         fillProfile(user);
 
