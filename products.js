@@ -1940,7 +1940,7 @@
     function syncSelectedVariantAvailability() {
         const product = Products.state.currentProduct;
 
-        if (!product) {
+        if (!product || !product.variants.length) {
             return;
         }
 
@@ -2031,13 +2031,19 @@
             }
         }
 
+        const unavailableSelection = Boolean(
+            variant &&
+            variant.stock < 1
+        );
+
         if (Products.elements.addToCartButton) {
             Products.elements.addToCartButton.disabled =
-                !product.inStock ||
-                Boolean(
-                    variant &&
-                    variant.stock < 1
-                );
+                !product.inStock || unavailableSelection;
+        }
+
+        if (Products.elements.buyNowButton) {
+            Products.elements.buyNowButton.disabled =
+                !product.inStock || unavailableSelection;
         }
     }
 
