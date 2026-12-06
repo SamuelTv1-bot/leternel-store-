@@ -1783,6 +1783,7 @@
                 product.id;
         }
 
+        syncSelectedVariantAvailability();
         addRecentlyViewed(product);
 
         document.dispatchEvent(
@@ -3438,7 +3439,7 @@
                             "[data-product-color]"
                         );
 
-                    if (!option) {
+                    if (!option || option.disabled) {
                         return;
                     }
 
