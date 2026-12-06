@@ -1913,21 +1913,54 @@ ADMIN DASHBOARD
 
                 <div class="admin-grid">
 
-                    <input
-                        id="product-stock"
-                        name="inventory"
-                        min="0"
-                        type="number"
-                        placeholder="Stock">
+                    <div class="admin-form-group">
+                        <label for="product-stock">Total inventory</label>
+                        <input
+                            id="product-stock"
+                            name="inventory"
+                            type="number"
+                            min="0"
+                            value="0"
+                            readonly
+                            aria-describedby="product-stock-help">
+                        <small id="product-stock-help">Calculated automatically from the stock entered for each size and colour.</small>
+                    </div>
 
-                    <input
-                        id="product-discount"
-                        name="compareAtPrice"
-                        type="number"
-                        min="0"
-                        placeholder="Compare-at Price (optional)">
+                    <div class="admin-form-group">
+                        <label for="product-discount">Compare-at price</label>
+                        <input
+                            id="product-discount"
+                            name="compareAtPrice"
+                            type="number"
+                            min="0"
+                            placeholder="Optional">
+                    </div>
 
                 </div>
+
+                <section class="admin-variant-editor" aria-labelledby="admin-variant-heading">
+                    <div class="admin-variant-heading">
+                        <div>
+                            <h4 id="admin-variant-heading">Sizes, colours &amp; stock</h4>
+                            <p>Add one row for every size-and-colour combination you sell. Each row has its own stock count and SKU.</p>
+                        </div>
+                        <button id="admin-add-variant" type="button" class="secondary-btn" data-admin-add-variant>
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                            Add variation
+                        </button>
+                    </div>
+                    <div class="admin-variant-column-labels" aria-hidden="true">
+                        <span>Size</span>
+                        <span>Colour</span>
+                        <span>Colour code</span>
+                        <span>Variant SKU</span>
+                        <span>Stock</span>
+                        <span>Price override</span>
+                        <span></span>
+                    </div>
+                    <div id="admin-product-variants" data-admin-product-variants aria-live="polite"></div>
+                    <p class="admin-variant-total">Total stock: <strong id="admin-variant-total">0</strong> units</p>
+                </section>
 
                 <div class="upload-grid">
 
