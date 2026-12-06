@@ -4713,6 +4713,7 @@
 
                     if (row) {
                         row.remove();
+                        updateVariantInventoryDisplay();
                     }
 
                     return;
