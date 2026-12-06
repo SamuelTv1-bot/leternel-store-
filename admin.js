@@ -1780,6 +1780,7 @@
                 true;
         }
 
+        updateVariantInventoryDisplay();
         renderImagePreview();
     }
 
@@ -1822,6 +1823,7 @@
             renderVariantRows(
                 product.variants
             );
+            updateVariantInventoryDisplay();
 
             activateSection("product-form");
 
@@ -1939,6 +1941,35 @@
 
         const variants =
             collectVariantRows();
+
+        if (!variants.length) {
+            throw new Error(
+                "Add at least one product variation. Use a size, a colour, or both."
+            );
+        }
+
+        const seenVariantCombinations = new Set();
+
+        variants.forEach(function (variant) {
+            if (!variant.size && !variant.color) {
+                throw new Error(
+                    "Every variation needs a size, a colour, or both."
+                );
+            }
+
+            const combination = [
+                variant.size.toLowerCase(),
+                variant.color.toLowerCase()
+            ].join("::");
+
+            if (seenVariantCombinations.has(combination)) {
+                throw new Error(
+                    "Each size-and-colour combination must be unique."
+                );
+            }
+
+            seenVariantCombinations.add(combination);
+        });
 
         const sizes =
             uniqueValues(
@@ -2713,6 +2744,44 @@
         ].join("");
 
         container.appendChild(row);
+        updateVariantInventoryDisplay();
+    }
+
+    function updateVariantInventoryDisplay() {
+        const container =
+            Admin.elements.variantContainer;
+
+        if (!container) {
+            return;
+        }
+
+        const total = queryAll(
+            ".admin-variant-row",
+            container
+        ).reduce(function (sum, row) {
+            return sum + Math.max(
+                0,
+                toNumber(
+                    getVariantValue(
+                        row,
+                        "[data-variant-stock]"
+                    ),
+                    0
+                )
+            );
+        }, 0);
+
+        const form = Admin.elements.productForm;
+
+        if (form && form.elements.inventory) {
+            form.elements.inventory.value = String(total);
+        }
+
+        const totalLabel = getById("admin-variant-total");
+
+        if (totalLabel) {
+            totalLabel.textContent = String(total);
+        }
     }
 
     function createVariantId(variant) {
@@ -4342,6 +4411,19 @@
     function bindProductFormEvents() {
         if (Admin.elements.productForm) {
             Admin.elements.productForm.addEventListener(
+                "input",
+                function (event) {
+                    if (
+                        event.target.matches(
+                            "[data-variant-stock]"
+                        )
+                    ) {
+                        updateVariantInventoryDisplay();
+                    }
+                }
+            );
+
+            Admin.elements.productForm.addEventListener(
                 "submit",
                 function (event) {
                     event.preventDefault();
@@ -4631,6 +4713,7 @@
 
                     if (row) {
                         row.remove();
+                        updateVariantInventoryDisplay();
                     }
 
                     return;
