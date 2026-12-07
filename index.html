@@ -1742,6 +1742,15 @@ ADMIN DASHBOARD
 
             </div>
 
+            <nav class="admin-navigation" aria-label="Administration">
+                <a href="#/admin" data-admin-route="dashboard">Dashboard</a>
+                <a href="#/admin/products" data-admin-route="products">Products</a>
+                <a href="#/admin/products/new" data-admin-route="product-form">Add product</a>
+                <a href="#/admin/orders" data-admin-route="orders">Orders</a>
+                <a href="#/admin/customers" data-admin-route="customers">Customers</a>
+                <a href="#/admin/analytics" data-admin-route="analytics">Analytics</a>
+            </nav>
+
             <button
                 id="adminLogoutBtn"
                 class="secondary-btn">
@@ -1832,6 +1841,21 @@ ADMIN DASHBOARD
             </div>
 
         </section>
+
+        <div class="admin-dashboard-panels">
+            <section class="admin-dashboard-panel">
+                <h3>Recent orders</h3>
+                <div id="admin-recent-orders" data-admin-recent-orders></div>
+            </section>
+            <section class="admin-dashboard-panel">
+                <h3>Top products</h3>
+                <div id="admin-top-products" data-admin-top-products></div>
+            </section>
+            <section class="admin-dashboard-panel">
+                <h3>Low stock</h3>
+                <div id="admin-low-stock-products" data-admin-low-stock-products></div>
+            </section>
+        </div>
         </section>
 
         <!-- ==========================
@@ -2061,6 +2085,28 @@ ADMIN DASHBOARD
 
             </h3>
 
+            <div class="admin-table-filters">
+                <input id="admin-product-search" type="search" placeholder="Search products or SKU..." aria-label="Search products">
+                <select id="admin-product-status" aria-label="Filter products by status">
+                    <option value="all">All products</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+                <select id="admin-product-category" aria-label="Filter products by category">
+                    <option value="">All categories</option>
+                    <option value="menswear">Menswear</option>
+                    <option value="womenswear">Womenswear</option>
+                    <option value="accessories">Accessories</option>
+                </select>
+                <select id="admin-product-sort" aria-label="Sort products">
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="name">Name</option>
+                    <option value="price-low">Price: low to high</option>
+                    <option value="price-high">Price: high to low</option>
+                </select>
+            </div>
+
             <table class="admin-table">
 
                 <thead>
@@ -2089,6 +2135,8 @@ ADMIN DASHBOARD
                 </tbody>
 
             </table>
+            <p id="admin-products-empty" hidden>No products match these filters yet.</p>
+            <button id="admin-products-load-more" type="button" class="secondary-btn" hidden>Load more products</button>
 
         </section>
 
@@ -2143,6 +2191,8 @@ ADMIN DASHBOARD
                 </tbody>
 
             </table>
+            <p id="admin-orders-empty" hidden>No orders found.</p>
+            <button id="admin-orders-load-more" type="button" class="secondary-btn" hidden>Load more orders</button>
 
         </section>
 
@@ -2190,6 +2240,8 @@ ADMIN DASHBOARD
                 </tbody>
 
             </table>
+            <p id="admin-customers-empty" hidden>No customers found.</p>
+            <button id="admin-customers-load-more" type="button" class="secondary-btn" hidden>Load more customers</button>
 
         </section>
 
