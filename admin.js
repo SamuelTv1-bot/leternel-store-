@@ -333,19 +333,19 @@
                 query("[data-admin-page-description]"),
 
             revenueStat: queryAll(
-                "[data-admin-revenue]"
+                "[data-admin-revenue], #dashboard-sales"
             ),
 
             orderCountStat: queryAll(
-                "[data-admin-order-count]"
+                "[data-admin-order-count], #dashboard-orders"
             ),
 
             customerCountStat: queryAll(
-                "[data-admin-customer-count]"
+                "[data-admin-customer-count], #dashboard-users"
             ),
 
             productCountStat: queryAll(
-                "[data-admin-product-count]"
+                "[data-admin-product-count], #dashboard-products"
             ),
 
             pendingOrderStat: queryAll(
@@ -370,6 +370,7 @@
 
             salesChart:
                 getById("admin-sales-chart") ||
+                getById("salesChart") ||
                 query("[data-admin-sales-chart]"),
 
             productsTable:
@@ -446,6 +447,7 @@
 
             ordersTable:
                 getById("admin-orders-table") ||
+                getById("ordersTable") ||
                 query("[data-admin-orders-table]"),
 
             ordersEmpty:
@@ -470,6 +472,7 @@
 
             customersTable:
                 getById("admin-customers-table") ||
+                getById("customersTable") ||
                 query("[data-admin-customers-table]"),
 
             customersEmpty:
