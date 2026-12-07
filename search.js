@@ -422,7 +422,7 @@
             .collection(Search.config.productsCollection)
             .where("active", "==", true)
             .where("published", "==", true)
-            .limit(250)
+            .limit(500)
             .get()
             .then(function (snapshot) {
                 Search.state.cachedProducts =
@@ -1785,6 +1785,13 @@
 
     function bindSearchEvents() {
         if (Search.elements.input) {
+            const searchForm = Search.elements.input.closest("form");
+            if (searchForm) {
+                searchForm.addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    submitSearch();
+                });
+            }
             Search.elements.input.addEventListener(
                 "input",
                 handleSearchInput
