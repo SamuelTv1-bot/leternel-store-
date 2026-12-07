@@ -1753,6 +1753,7 @@ ADMIN DASHBOARD
 
             <button
                 id="adminLogoutBtn"
+                data-logout
                 class="secondary-btn">
 
                 Logout
@@ -2204,6 +2205,14 @@ ADMIN DASHBOARD
 
         </section>
 
+        <section class="admin-section" data-admin-section="order-detail">
+            <div class="admin-section-heading">
+                <h3>Order details</h3>
+                <a href="#/admin/orders" data-admin-route="orders">Back to orders</a>
+            </div>
+            <div id="admin-order-detail" data-admin-order-detail></div>
+        </section>
+
         <!-- ==========================
         CUSTOMERS
         =========================== -->
@@ -2249,6 +2258,14 @@ ADMIN DASHBOARD
             <p id="admin-customers-empty" hidden>No customers found.</p>
             <button id="admin-customers-load-more" type="button" class="secondary-btn" hidden>Load more customers</button>
 
+        </section>
+
+        <section class="admin-section" data-admin-section="customer-detail">
+            <div class="admin-section-heading">
+                <h3>Customer details</h3>
+                <a href="#/admin/customers" data-admin-route="customers">Back to customers</a>
+            </div>
+            <div id="admin-customer-detail" data-admin-customer-detail></div>
         </section>
 
         <!-- ==========================
