@@ -1977,7 +1977,7 @@
             "keydown",
             function (event) {
                 const key =
-                    event.key.toLowerCase();
+                    String(event.key || "").toLowerCase();
 
                 const commandShortcut =
                     (event.ctrlKey ||
