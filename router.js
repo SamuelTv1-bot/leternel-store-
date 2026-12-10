@@ -728,15 +728,22 @@
     }
 
     function renderPage(pageName) {
+        /*
+         * The current storefront markup uses top-level .view-section
+         * elements (for example #home-page and #admin-page), rather
+         * than [data-page] or .page-section. Select only top-level
+         * views so nested sections such as #contact-page remain part
+         * of their parent page.
+         */
         const pageElements = Array.prototype.slice.call(
-            document.querySelectorAll(
-                "[data-page], .page-section"
-            )
-        );
+            document.querySelectorAll(".view-section")
+        ).filter(function (element) {
+            return !element.parentElement.closest(".view-section");
+        });
 
         if (!pageElements.length) {
             app.state.currentRoute = pageName;
-            return;
+            return null;
         }
 
         let matchedElement = null;
@@ -749,7 +756,10 @@
             const isActive = elementPageName === pageName;
 
             pageElement.classList.toggle("active", isActive);
+            pageElement.classList.toggle("active-view", isActive);
             pageElement.hidden = !isActive;
+            pageElement.style.display = isActive ? "" : "none";
+            pageElement.setAttribute("aria-hidden", String(!isActive));
 
             if (isActive) {
                 matchedElement = pageElement;
@@ -760,8 +770,10 @@
             matchedElement = findPageElement(pageName);
 
             if (matchedElement) {
-                matchedElement.classList.add("active");
+                matchedElement.classList.add("active", "active-view");
                 matchedElement.hidden = false;
+                matchedElement.style.display = "";
+                matchedElement.setAttribute("aria-hidden", "false");
             }
         }
 
