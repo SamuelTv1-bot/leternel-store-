@@ -620,22 +620,41 @@
         if (route.requiresAdmin) {
             app.showLoader("Verifying administrator access…");
 
-            const adminAccess = await isAdmin(user);
+            let adminAccess = false;
+            let verificationError = null;
 
-            app.hideLoader();
+            try {
+                adminAccess = await isAdmin(user);
+            } catch (error) {
+                verificationError = error;
+
+                console.error(
+                    "[Router] Administrator verification failed:",
+                    error
+                );
+            } finally {
+                // Always release the blocking loader, even if the
+                // profile lookup or Firebase request fails.
+                app.hideLoader();
+            }
 
             if (!adminAccess) {
                 app.showToast({
                     type: "error",
-                    title: "Access denied",
-                    message:
-                        "You do not have permission to access the administration area."
+                    title: verificationError
+                        ? "Unable to verify administrator"
+                        : "Access denied",
+                    message: verificationError
+                        ? "We could not check your administrator profile. Check your connection and Firestore user profile, then try again."
+                        : "This account does not have an active administrator role."
                 });
 
                 return {
                     allowed: false,
                     redirect: user ? "/account" : "/",
-                    reason: "admin-required"
+                    reason: verificationError
+                        ? "admin-verification-failed"
+                        : "admin-required"
                 };
             }
         }
