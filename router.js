@@ -624,7 +624,18 @@
             let verificationError = null;
 
             try {
-                adminAccess = await isAdmin(user);
+                // Do not leave the blocking verification screen visible
+                // indefinitely if Firebase Auth or Firestore stops responding.
+                adminAccess = await Promise.race([
+                    isAdmin(user),
+                    new Promise(function (_, reject) {
+                        setTimeout(function () {
+                            reject(new Error(
+                                "Administrator verification timed out. Please check your connection and try again."
+                            ));
+                        }, 12000);
+                    })
+                ]);
             } catch (error) {
                 verificationError = error;
 
