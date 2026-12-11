@@ -533,7 +533,9 @@
             authModule &&
             typeof authModule.isAdmin === "function"
         ) {
-            authorized = await authModule.isAdmin();
+            // Pass the exact user being authorized. The auth module
+            // performs a server-fresh role check for this UID.
+            authorized = await authModule.isAdmin(user);
         } else if (
             router &&
             typeof router.isAdmin === "function"
