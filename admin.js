@@ -4940,7 +4940,13 @@
     ====================================================== */
 
     async function handleAdminRoute(detail) {
-        if (!(await requireAdmin())) {
+        // Reuse the successful protected-route check; do not repeat Firebase reads.
+        if (detail && detail.adminVerified) {
+            Admin.state.user = auth.currentUser;
+            Admin.state.authorized = Boolean(auth.currentUser);
+            document.body.classList.toggle("admin-authorized", Admin.state.authorized);
+            document.body.classList.toggle("admin-unauthorized", !Admin.state.authorized);
+        } else if (!(await requireAdmin())) {
             return;
         }
 
