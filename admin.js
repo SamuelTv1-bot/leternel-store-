@@ -4490,7 +4490,9 @@
                         message: error.message
                     });
                 }
-                input.value = "";
+                // Keep the selected file in the native input so the browser
+                // displays its filename instead of reverting to "No file chosen".
+                // The pending-image preview remains the source of truth for uploads.
             });
         });
 
