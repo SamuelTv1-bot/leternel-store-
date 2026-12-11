@@ -15676,3 +15676,445 @@ body.no-scroll {
     }
 }
 
+
+
+/* ==========================================================
+   L'ÉTERNEL — AUTHORITATIVE ADMIN APPLICATION
+   The hash-routed #/admin experience is the single admin UI.
+   Keep public storefront chrome out of every admin route.
+========================================================== */
+
+body.page-admin {
+    min-height: 100vh;
+    background: #f5f1ea;
+    color: #171411;
+    overflow-x: hidden;
+}
+
+body.page-admin .navbar,
+body.page-admin #mobile-menu,
+body.page-admin .site-footer,
+body.page-admin .mobile-bottom-nav,
+body.page-admin #cartDrawer,
+body.page-admin #wishlistDrawer,
+body.page-admin #drawerOverlay,
+body.page-admin #globalOverlay,
+body.page-admin #page-loader,
+body.page-admin #scroll-progress,
+body.page-admin #backToTop {
+    display: none !important;
+}
+
+body.page-admin #app-wrapper,
+body.page-admin #spa-container {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+body.page-admin #admin-page {
+    display: block;
+    min-height: 100vh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #f5f1ea;
+}
+
+body.page-admin .admin-wrapper {
+    width: min(1500px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 34px 0 72px;
+}
+
+body.page-admin .admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin: 0 0 32px;
+    padding: 22px 26px;
+    border: 1px solid rgba(23, 20, 17, .10);
+    border-radius: 20px;
+    background: #fffdf9;
+    box-shadow: 0 12px 34px rgba(36, 27, 17, .06);
+}
+
+body.page-admin .admin-header h2 {
+    margin: 4px 0 0;
+    color: #171411;
+    font-family: var(--font-heading, Georgia, serif);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.15;
+}
+
+body.page-admin .admin-label {
+    color: #8b6b42;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+body.page-admin .admin-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+body.page-admin .admin-navigation a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 15px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: #625b52;
+    font-size: .86rem;
+    font-weight: 600;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+body.page-admin .admin-navigation a:hover,
+body.page-admin .admin-navigation a.active {
+    border-color: rgba(158, 124, 79, .24);
+    background: #f5eee4;
+    color: #745730;
+}
+
+body.page-admin .admin-header > button,
+body.page-admin #admin-page .primary-btn,
+body.page-admin #admin-page .secondary-btn,
+body.page-admin #admin-page button[type="submit"] {
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+body.page-admin .admin-section {
+    display: block;
+    margin: 0 0 26px;
+    padding: clamp(20px, 3vw, 34px);
+    border: 1px solid rgba(23, 20, 17, .10);
+    border-radius: 22px;
+    background: #fffdf9;
+    box-shadow: 0 12px 34px rgba(36, 27, 17, .045);
+}
+
+body.page-admin .admin-section[hidden] {
+    display: none !important;
+}
+
+body.page-admin .admin-section h3 {
+    margin: 0 0 22px;
+    color: #171411;
+    font-family: var(--font-heading, Georgia, serif);
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    font-weight: 500;
+}
+
+body.page-admin .dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 26px;
+}
+
+body.page-admin .dashboard-card {
+    display: flex;
+    min-width: 0;
+    min-height: 150px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 9px;
+    padding: 22px;
+    border: 1px solid #ece5db;
+    border-radius: 18px;
+    background: #faf7f1;
+}
+
+body.page-admin .dashboard-card > i {
+    color: #9e7c4f;
+    font-size: 1.15rem;
+}
+
+body.page-admin .dashboard-card h3 {
+    margin: 0;
+    font-family: var(--font-heading, Georgia, serif);
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    font-weight: 500;
+}
+
+body.page-admin .dashboard-card span {
+    color: #746d64;
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+body.page-admin .admin-dashboard-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+body.page-admin .admin-dashboard-panel {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #ece5db;
+    border-radius: 18px;
+    background: #fff;
+}
+
+body.page-admin .admin-dashboard-panel h3 {
+    margin-bottom: 14px;
+    font-size: 1.25rem;
+}
+
+body.page-admin #admin-page .admin-grid,
+body.page-admin #admin-page .upload-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+}
+
+body.page-admin #admin-page input:not([type="checkbox"]):not([type="file"]),
+body.page-admin #admin-page select,
+body.page-admin #admin-page textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #ded7cd;
+    border-radius: 11px;
+    background: #fff;
+    color: #171411;
+    font: inherit;
+}
+
+body.page-admin #admin-page textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+body.page-admin #admin-page label {
+    display: block;
+    margin: 0 0 8px;
+    color: #625b52;
+    font-size: .84rem;
+    font-weight: 650;
+}
+
+body.page-admin .admin-product-publication {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+body.page-admin .admin-product-publication label {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+body.page-admin .admin-variant-editor {
+    margin: 24px 0;
+    padding: 20px;
+    border: 1px solid #e9e1d6;
+    border-radius: 16px;
+    background: #faf7f1;
+}
+
+body.page-admin .admin-variant-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+body.page-admin .admin-variant-heading h4 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+}
+
+body.page-admin .admin-variant-heading p,
+body.page-admin #product-stock-help {
+    color: #746d64;
+    font-size: .82rem;
+    line-height: 1.6;
+}
+
+body.page-admin .admin-variant-column-labels,
+body.page-admin .admin-variant-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(90px, 1fr)) 42px;
+    align-items: center;
+    gap: 9px;
+}
+
+body.page-admin .admin-variant-column-labels {
+    margin: 14px 0 8px;
+    color: #746d64;
+    font-size: .68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+body.page-admin .admin-variant-row {
+    margin: 10px 0;
+}
+
+body.page-admin .admin-variant-total {
+    margin-top: 16px;
+    text-align: right;
+    color: #625b52;
+}
+
+body.page-admin .admin-table,
+body.page-admin #admin-page table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+body.page-admin .admin-table th,
+body.page-admin .admin-table td,
+body.page-admin #admin-page table th,
+body.page-admin #admin-page table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #eee8df;
+    vertical-align: middle;
+}
+
+body.page-admin .admin-table th,
+body.page-admin #admin-page table th {
+    color: #746d64;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+body.page-admin .admin-table-filters,
+body.page-admin .admin-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+body.page-admin .admin-table-filters > *,
+body.page-admin .admin-section-heading > * {
+    min-width: 0;
+}
+
+body.page-admin #admin-page .primary-btn {
+    background: #171411;
+    color: #fff;
+}
+
+body.page-admin #admin-page .secondary-btn {
+    border: 1px solid #171411;
+    background: transparent;
+    color: #171411;
+}
+
+body.page-admin #admin-page button:focus-visible,
+body.page-admin #admin-page a:focus-visible,
+body.page-admin #admin-page input:focus-visible,
+body.page-admin #admin-page select:focus-visible,
+body.page-admin #admin-page textarea:focus-visible {
+    outline: 3px solid rgba(158, 124, 79, .35);
+    outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+    body.page-admin .admin-wrapper {
+        width: min(100% - 32px, 720px);
+        padding-top: 18px;
+    }
+
+    body.page-admin .admin-header {
+        align-items: flex-start;
+    }
+
+    body.page-admin .admin-navigation {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 4px;
+    }
+
+    body.page-admin .admin-navigation a {
+        flex: 0 0 auto;
+    }
+
+    body.page-admin .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 620px) {
+    body.page-admin .admin-wrapper {
+        width: calc(100% - 24px);
+        padding: 12px 0 40px;
+    }
+
+    body.page-admin .admin-header {
+        gap: 14px;
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    body.page-admin .admin-header > div:first-child {
+        width: 100%;
+    }
+
+    body.page-admin .dashboard-cards,
+    body.page-admin .admin-dashboard-panels,
+    body.page-admin #admin-page .admin-grid,
+    body.page-admin #admin-page .upload-grid,
+    body.page-admin .admin-product-publication {
+        grid-template-columns: 1fr;
+    }
+
+    body.page-admin .dashboard-card {
+        min-height: 118px;
+    }
+
+    body.page-admin .admin-section {
+        padding: 18px 14px;
+        border-radius: 16px;
+    }
+
+    body.page-admin .admin-section-heading {
+        align-items: stretch;
+    }
+
+    body.page-admin .admin-section table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    body.page-admin .admin-variant-editor {
+        overflow-x: auto;
+    }
+
+    body.page-admin .admin-variant-column-labels,
+    body.page-admin .admin-variant-row {
+        min-width: 760px;
+    }
+}
