@@ -628,7 +628,7 @@
             .doc(uid);
     }
 
-    async function getUserProfile(userOrUid) {
+    async function getUserProfile(userOrUid, readOptions) {
         const uid =
             typeof userOrUid === "string"
                 ? userOrUid
@@ -639,7 +639,9 @@
         }
 
         const snapshot =
-            await getUserDocumentReference(uid).get();
+            await getUserDocumentReference(uid).get(
+                readOptions || undefined
+            );
 
         if (!snapshot.exists) {
             return null;
@@ -797,16 +799,23 @@
         // The Firestore user profile is the source of truth for
         // the role edited by a project administrator. Check it
         // before falling back to a potentially stale role claim.
+        // Fetch the profile from the server so a stale local
+        // Firestore cache cannot keep an old customer role in use.
         const profile = await getUserProfile(
-            targetUser.uid
+            targetUser.uid,
+            { source: "server" }
         );
 
         if (profile && profile.role) {
-            return profile.role;
+            return String(profile.role)
+                .trim()
+                .toLowerCase();
         }
 
         if (tokenClaims && tokenClaims.role) {
-            return tokenClaims.role;
+            return String(tokenClaims.role)
+                .trim()
+                .toLowerCase();
         }
 
         return profile
@@ -814,14 +823,54 @@
             : null;
     }
 
-    async function isCurrentUserAdmin() {
-        const role = await getUserRole(
-            auth.currentUser
+    async function isCurrentUserAdmin(user) {
+        const targetUser = user || auth.currentUser;
+
+        if (!targetUser) {
+            return false;
+        }
+
+        // Firebase custom admin claims are accepted by Firestore rules.
+        try {
+            const tokenResult =
+                await targetUser.getIdTokenResult();
+
+            const claims = tokenResult.claims || {};
+            const claimRole = String(claims.role || "")
+                .trim()
+                .toLowerCase();
+
+            if (
+                claims.admin === true ||
+                claimRole === "admin" ||
+                claimRole === "superadmin"
+            ) {
+                return true;
+            }
+        } catch (error) {
+            console.warn(
+                "[Auth] Unable to inspect administrator claims:",
+                error
+            );
+        }
+
+        // Firestore profile roles must be active, matching the security rules.
+        const profile = await getUserProfile(
+            targetUser.uid,
+            { source: "server" }
         );
 
-        return (
-            role === "admin" ||
-            role === "superadmin"
+        const profileRole = String(
+            profile && profile.role || ""
+        ).trim().toLowerCase();
+
+        return Boolean(
+            profile &&
+            profile.status === "active" &&
+            (
+                profileRole === "admin" ||
+                profileRole === "superadmin"
+            )
         );
     }
 
@@ -1916,7 +1965,7 @@
         if (user) {
             try {
                 admin =
-                    await isCurrentUserAdmin();
+                    await isCurrentUserAdmin(user);
             } catch (error) {
                 console.warn(
                     "[Auth] Unable to determine administrator status:",
