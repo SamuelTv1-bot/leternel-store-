@@ -1089,7 +1089,9 @@
             query: Object.assign({}, match.query),
             route: match.route,
             pageElement: pageElement,
-            previousRoute: previousMatch
+            previousRoute: previousMatch,
+            // The route guard has already verified this exact navigation.
+            adminVerified: Boolean(match.route.requiresAdmin)
         };
 
         document.dispatchEvent(
