@@ -773,22 +773,19 @@
             return null;
         }
 
+        let tokenClaims = null;
+
         try {
             const tokenResult =
                 await targetUser.getIdTokenResult();
 
-            if (
-                tokenResult.claims &&
-                tokenResult.claims.admin === true
-            ) {
-                return "admin";
-            }
+            tokenClaims = tokenResult.claims || null;
 
             if (
-                tokenResult.claims &&
-                tokenResult.claims.role
+                tokenClaims &&
+                tokenClaims.admin === true
             ) {
-                return tokenResult.claims.role;
+                return "admin";
             }
         } catch (error) {
             console.warn(
@@ -797,12 +794,23 @@
             );
         }
 
+        // The Firestore user profile is the source of truth for
+        // the role edited by a project administrator. Check it
+        // before falling back to a potentially stale role claim.
         const profile = await getUserProfile(
             targetUser.uid
         );
 
+        if (profile && profile.role) {
+            return profile.role;
+        }
+
+        if (tokenClaims && tokenClaims.role) {
+            return tokenClaims.role;
+        }
+
         return profile
-            ? profile.role || Auth.config.defaultRole
+            ? Auth.config.defaultRole
             : null;
     }
 
