@@ -15700,6 +15700,8 @@ body.page-admin #wishlistDrawer,
 body.page-admin #drawerOverlay,
 body.page-admin #globalOverlay,
 body.page-admin #page-loader,
+body.page-admin #loadingScreen,
+body.page-admin .loading-screen,
 body.page-admin #scroll-progress,
 body.page-admin #backToTop {
     display: none !important;
