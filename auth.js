@@ -830,10 +830,27 @@
             return false;
         }
 
+        // Bound each Firebase request so admin navigation cannot
+        // remain stuck on the verification screen indefinitely.
+        const withVerificationTimeout = function (promise) {
+            return Promise.race([
+                promise,
+                new Promise(function (_, reject) {
+                    setTimeout(function () {
+                        reject(new Error(
+                            "Administrator verification timed out."
+                        ));
+                    }, 10000);
+                })
+            ]);
+        };
+
         // Firebase custom admin claims are accepted by Firestore rules.
         try {
             const tokenResult =
-                await targetUser.getIdTokenResult();
+                await withVerificationTimeout(
+                    targetUser.getIdTokenResult()
+                );
 
             const claims = tokenResult.claims || {};
             const claimRole = String(claims.role || "")
@@ -855,9 +872,11 @@
         }
 
         // Firestore profile roles must be active, matching the security rules.
-        const profile = await getUserProfile(
-            targetUser.uid,
-            { source: "server" }
+        const profile = await withVerificationTimeout(
+            getUserProfile(
+                targetUser.uid,
+                { source: "server" }
+            )
         );
 
         const profileRole = String(
