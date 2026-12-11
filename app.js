@@ -980,8 +980,10 @@ for existing data-target navigation in the HTML.
 
         }
 
-        loader.hidden =
-            false;
+        // Explicitly restore visibility in case CSS overrides the
+        // browser's default [hidden] display behaviour.
+        loader.style.display = "flex";
+        loader.hidden = false;
 
         emit(
             "loader:show",
@@ -1006,8 +1008,10 @@ for existing data-target navigation in the HTML.
 
         if (loader) {
 
-            loader.hidden =
-                true;
+            // Force the overlay off; do not rely on the [hidden] attribute
+            // alone because application CSS may override its display rule.
+            loader.style.display = "none";
+            loader.hidden = true;
 
         }
 
