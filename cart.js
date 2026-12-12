@@ -148,6 +148,7 @@
     function cacheElements() {
         Cart.elements = {
             drawer:
+                getById("cartDrawer") ||
                 getById("cart-drawer") ||
                 query(".cart-drawer"),
 
@@ -156,6 +157,7 @@
                 query("[data-cart-items]"),
 
             emptyState:
+                getById("empty-cart") ||
                 getById("cart-empty-state") ||
                 query("[data-cart-empty]"),
 
@@ -184,7 +186,7 @@
             ),
 
             totalElements: queryAll(
-                "[data-cart-total]"
+                "[data-cart-total], #cart-total"
             ),
 
             itemCountElements: queryAll(
