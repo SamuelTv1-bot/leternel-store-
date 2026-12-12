@@ -46,6 +46,7 @@
             items: [],
             loading: false,
             syncing: false,
+            persistencePending: false,
             subtotal: 0,
             shipping: 0,
             discount: 0,
@@ -444,9 +445,25 @@
                 .onSnapshot(
                     function (snapshot) {
                         if (!snapshot.exists) {
-                            setItems([], {
-                                skipPersistence: true
-                            });
+                            // A first empty snapshot can arrive while a local
+                            // cart write is still reaching Firestore. Preserve
+                            // the current cart and seed the missing document
+                            // rather than replacing a just-added item with [].
+                            if (Cart.state.items.length) {
+                                writeUserCart(
+                                    uid,
+                                    Cart.state.items
+                                ).catch(function (error) {
+                                    console.error(
+                                        "[Cart] Could not initialize the user cart:",
+                                        error
+                                    );
+                                });
+                            } else {
+                                setItems([], {
+                                    skipPersistence: true
+                                });
+                            }
 
                             return;
                         }
@@ -726,22 +743,41 @@
 
     async function persistCart() {
         if (Cart.state.syncing) {
+            // Do not drop a cart change that occurs during an in-flight write.
+            Cart.state.persistencePending = true;
             return;
         }
 
         Cart.state.syncing = true;
 
         try {
-            if (Cart.state.user) {
-                await writeUserCart(
-                    Cart.state.user.uid,
+            do {
+                Cart.state.persistencePending = false;
+
+                const itemsToPersist = clone(
                     Cart.state.items
                 );
-            } else {
-                writeGuestCart(
-                    Cart.state.items
-                );
-            }
+
+                if (Cart.state.user) {
+                    await writeUserCart(
+                        Cart.state.user.uid,
+                        itemsToPersist
+                    );
+                } else {
+                    writeGuestCart(itemsToPersist);
+                }
+
+                // If the cart changed while the write was in flight,
+                // loop once more and persist the latest state.
+            } while (
+                Cart.state.persistencePending ||
+                JSON.stringify(Cart.state.items) !==
+                    JSON.stringify(
+                        Cart.state.user
+                            ? Cart.state.items
+                            : readGuestCart()
+                    )
+            );
         } finally {
             Cart.state.syncing = false;
         }
