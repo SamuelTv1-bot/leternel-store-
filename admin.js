@@ -289,8 +289,9 @@
     function normalizeCategorySlug(value) {
         const slug = slugify(value);
 
-        if (slug === "menswear" || slug === "menwear") return "men";
-        if (slug === "womenswear" || slug === "womenwear") return "women";
+        // These are the canonical Firestore category document IDs.
+        if (slug === "men" || slug === "menwear") return "menswear";
+        if (slug === "women" || slug === "womenwear") return "womenswear";
 
         return slug;
     }
@@ -298,15 +299,15 @@
     function getCategorySlugAliases(value) {
         const slug = normalizeCategorySlug(value);
 
-        if (slug === "men") return ["men", "menswear", "menwear"];
-        if (slug === "women") return ["women", "womenswear", "womenwear"];
+        if (slug === "menswear") return ["menswear", "men"];
+        if (slug === "womenswear") return ["womenswear", "women"];
 
         return [slug];
     }
 
     function getCategoryLabel(value) {
         const slug = normalizeCategorySlug(value);
-        const labels = { men: "Menswear", women: "Womenswear", accessories: "Accessories" };
+        const labels = { menswear: "Menswear", womenswear: "Womenswear", accessories: "Accessories" };
         return labels[slug] || String(value || "");
     }
 
