@@ -959,9 +959,74 @@
         }
     }
 
+    const SCROLL_STORAGE_PREFIX = "leternel:route-scroll:";
+
+    function getScrollStorageKey(path) {
+        const split = splitPathAndQuery(path || getPathFromLocation());
+        return SCROLL_STORAGE_PREFIX +
+            split.pathname +
+            (split.queryString ? "?" + split.queryString : "");
+    }
+
+    function saveCurrentScrollPosition() {
+        if (!Router.initialized) {
+            return;
+        }
+
+        try {
+            window.sessionStorage.setItem(
+                getScrollStorageKey(getPathFromLocation()),
+                JSON.stringify({
+                    x: window.scrollX || 0,
+                    y: window.scrollY || 0
+                })
+            );
+        } catch (error) {
+            // Scroll restoration is a convenience; storage may be unavailable.
+        }
+    }
+
+    function restoreScrollPosition(match) {
+        let saved = null;
+
+        try {
+            saved = JSON.parse(
+                window.sessionStorage.getItem(
+                    getScrollStorageKey(match.fullPath)
+                ) || "null"
+            );
+        } catch (error) {
+            saved = null;
+        }
+
+        window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+                if (saved && Number.isFinite(Number(saved.y))) {
+                    window.scrollTo({
+                        left: Number(saved.x) || 0,
+                        top: Math.max(0, Number(saved.y) || 0),
+                        behavior: "auto"
+                    });
+                    return;
+                }
+
+                if (match.route.scrollTarget) {
+                    scrollToElement(match.route.scrollTarget);
+                    return;
+                }
+
+                window.scrollTo({ left: 0, top: 0, behavior: "auto" });
+            });
+        });
+    }
+
     function scrollAfterNavigation(match, options) {
         const settings = options || {};
         const route = match.route;
+
+        if (settings.restoreScroll) {
+            return;
+        }
 
         window.requestAnimationFrame(function () {
             if (settings.preserveScroll) {
@@ -1109,6 +1174,10 @@
                     error
                 );
             }
+        }
+
+        if (settings.restoreScroll) {
+            restoreScrollPosition(match);
         }
 
         return routeDetail;
@@ -1362,7 +1431,8 @@
 
     function handleLocationChange() {
         resolve(getPathFromLocation(), {
-            skipHistory: true
+            skipHistory: true,
+            restoreScroll: true
         });
     }
 
@@ -1436,10 +1506,26 @@
         registerRoutes(defaultRoutes);
         bindEvents();
 
+        if ("scrollRestoration" in window.history) {
+            window.history.scrollRestoration = "manual";
+        }
+
+        window.addEventListener(
+            "scroll",
+            saveCurrentScrollPosition,
+            { passive: true }
+        );
+
+        window.addEventListener(
+            "pagehide",
+            saveCurrentScrollPosition
+        );
+
         Router.initialized = true;
 
         resolve(getPathFromLocation(), {
-            skipHistory: true
+            skipHistory: true,
+            restoreScroll: true
         });
 
         document.dispatchEvent(
