@@ -256,9 +256,30 @@
             return "/";
         }
 
-        return normalizePath(
+        const path = normalizePath(
             hash.replace(/^#\/?/, "/")
         );
+
+        /*
+         * Support routes written by the old #home / #shop navigation.
+         * Current links use canonical #/route paths.
+         */
+        const legacyPaths = {
+            "/home": "/",
+            "/home-page": "/",
+            "/shop-page": "/shop",
+            "/heritage-page": "/heritage",
+            "/contact-page": "/contact",
+            "/checkout-page": "/checkout",
+            "/account-page": "/account",
+            "/product": "/shop",
+            "/product-page": "/shop",
+            "/menswear": "/shop?category=menswear",
+            "/womenswear": "/shop?category=womenswear",
+            "/accessories": "/shop?category=accessories"
+        };
+
+        return legacyPaths[path] || path;
     }
 
     function buildHash(path) {
@@ -1568,9 +1589,12 @@
 
         Router.initialized = true;
 
+        /*
+         * A full load or refresh should reopen the current route at its
+         * top. Saved scroll positions remain available for back/forward.
+         */
         resolve(getPathFromLocation(), {
-            skipHistory: true,
-            restoreScroll: true
+            skipHistory: true
         });
 
         document.dispatchEvent(
