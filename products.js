@@ -399,7 +399,9 @@
             ),
 
             price:
-                value.price !== undefined
+                value.price !== undefined &&
+                value.price !== null &&
+                value.price !== ""
                     ? toNumber(value.price, 0)
                     : null,
 
