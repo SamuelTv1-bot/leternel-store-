@@ -1874,7 +1874,7 @@
             name: product.name,
             slug: product.slug,
             sku: product.sku,
-            category: product.category,
+            category: normalizeCategorySlug(product.categorySlug || product.category),
             brand: product.brand,
             inventory: product.inventory,
             collection: product.collection,
