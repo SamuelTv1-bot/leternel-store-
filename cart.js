@@ -148,6 +148,7 @@
     function cacheElements() {
         Cart.elements = {
             drawer:
+                getById("cartDrawer") ||
                 getById("cart-drawer") ||
                 query(".cart-drawer"),
 
@@ -156,6 +157,7 @@
                 query("[data-cart-items]"),
 
             emptyState:
+                getById("empty-cart") ||
                 getById("cart-empty-state") ||
                 query("[data-cart-empty]"),
 
@@ -184,7 +186,7 @@
             ),
 
             totalElements: queryAll(
-                "[data-cart-total]"
+                "[data-cart-total], #cart-total"
             ),
 
             itemCountElements: queryAll(
@@ -1888,6 +1890,73 @@
         }
     }
 
+    async function repairZeroPriceItems() {
+        const zeroPriceItems = Cart.state.items.filter(function (item) {
+            return item.price <= 0;
+        });
+
+        if (!zeroPriceItems.length) {
+            return;
+        }
+
+        const refreshed = await Promise.all(
+            zeroPriceItems.map(async function (item) {
+                try {
+                    const product = await fetchFreshProduct(item);
+                    if (!product) {
+                        return null;
+                    }
+
+                    const variant = findProductVariant(product, item);
+                    const sourcePrice =
+                        variant &&
+                        variant.price !== undefined &&
+                        variant.price !== null
+                            ? variant.price
+                            : product.price;
+                    const price = toNumber(sourcePrice, item.price);
+
+                    if (price <= 0) {
+                        return null;
+                    }
+
+                    return {
+                        key: item.key,
+                        price: price,
+                        currency: product.currency || item.currency
+                    };
+                } catch (error) {
+                    console.warn(
+                        "[Cart] Could not refresh a saved item price:",
+                        error
+                    );
+                    return null;
+                }
+            })
+        );
+
+        const updates = new Map();
+        refreshed.filter(Boolean).forEach(function (item) {
+            updates.set(item.key, item);
+        });
+
+        if (!updates.size) {
+            return;
+        }
+
+        const nextItems = Cart.state.items.map(function (item) {
+            const update = updates.get(item.key);
+            return update
+                ? Object.assign({}, item, {
+                      price: update.price,
+                      currency: update.currency
+                  })
+                : item;
+        });
+
+        await setItems(nextItems);
+    }
+
     /* ======================================================
        AUTHENTICATION SYNCHRONIZATION
     ====================================================== */
@@ -1913,6 +1982,8 @@
                     }
                 );
 
+                await repairZeroPriceItems();
+
                 subscribeToUserCart(
                     user.uid
                 );
@@ -1926,6 +1997,8 @@
                         skipPersistence: true
                     }
                 );
+
+                await repairZeroPriceItems();
             }
         } catch (error) {
             console.error(
