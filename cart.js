@@ -769,15 +769,7 @@
 
                 // If the cart changed while the write was in flight,
                 // loop once more and persist the latest state.
-            } while (
-                Cart.state.persistencePending ||
-                JSON.stringify(Cart.state.items) !==
-                    JSON.stringify(
-                        Cart.state.user
-                            ? Cart.state.items
-                            : readGuestCart()
-                    )
-            );
+            } while (Cart.state.persistencePending);
         } finally {
             Cart.state.syncing = false;
         }
