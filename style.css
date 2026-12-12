@@ -16122,6 +16122,25 @@ body.page-admin #admin-page textarea:focus-visible {
 }
 
 
+
+/* Wishlist drawer backdrop, shared with the cart drawer. */
+#globalOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3100;
+    background: rgba(0, 0, 0, .38);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .25s ease, visibility .25s ease;
+}
+#globalOverlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+body.drawer-open { overflow: hidden; }
+
 /* MOBILE PRODUCT DETAIL + WISHLIST FIXES */
 #product-page,
 #product-page * { min-width: 0; }
