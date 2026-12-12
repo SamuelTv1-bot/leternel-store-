@@ -604,6 +604,7 @@ for existing data-target navigation in the HTML.
             $all(
                 [
                     "[data-wishlist-count]",
+                    "#wishlist-count",
                     "#wishlistCount",
                     ".wishlist-count"
                 ].join(",")
