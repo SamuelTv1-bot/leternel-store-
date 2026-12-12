@@ -1759,11 +1759,42 @@ for existing data-target navigation in the HTML.
                         "data-filter"
                     );
 
+                /*
+                 * Route legacy data-target links through the canonical SPA
+                 * router. This keeps the URL and rendered page in sync.
+                 */
+                const activeRouter = global.LEternelRouter;
+                const normalizedTarget = normalizePageTarget(target);
+                const routeNameByPage = {
+                    "home-page": "home",
+                    "shop-page": "shop",
+                    "heritage-page": "heritage",
+                    "contact-page": "contact",
+                    "checkout-page": "checkout",
+                    "account-page": "account"
+                };
+                const routeName = routeNameByPage[normalizedTarget];
+
+                if (
+                    activeRouter &&
+                    typeof activeRouter.navigate === "function" &&
+                    routeName
+                ) {
+                    if (routeName === "shop" && filter) {
+                        activeRouter.navigate({
+                            name: "shop",
+                            query: { category: filter }
+                        });
+                    } else {
+                        activeRouter.navigate({ name: routeName });
+                    }
+                    return;
+                }
+
                 navigate(
                     target,
                     {
-                        category:
-                            filter || null
+                        filter: filter || null
                     }
                 );
 
@@ -1898,6 +1929,14 @@ for existing data-target navigation in the HTML.
 
             return;
 
+        }
+
+        /*
+         * New #/route hashes belong to router.js. Do not replace them
+         * with the legacy homepage fallback during page initialization.
+         */
+        if (hash.charAt(0) === "/") {
+            return;
         }
 
         /*
@@ -2045,12 +2084,15 @@ for existing data-target navigation in the HTML.
                 if (
                     global.LEternelProducts &&
                     typeof global.LEternelProducts
-                        .openProduct ===
+                        .loadProduct ===
                         "function"
                 ) {
-
+                    /*
+                     * Product cards already contain canonical router links.
+                     * Let the product module and SPA router load the chosen
+                     * product, including its image gallery and variants.
+                     */
                     return;
-
                 }
 
                 const productPage =
