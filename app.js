@@ -1762,7 +1762,7 @@ for existing data-target navigation in the HTML.
                 navigate(
                     target,
                     {
-                        filter:
+                        category:
                             filter || null
                     }
                 );

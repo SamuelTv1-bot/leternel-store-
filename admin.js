@@ -286,6 +286,30 @@
         });
     }
 
+    function normalizeCategorySlug(value) {
+        const slug = slugify(value);
+
+        if (slug === "menswear" || slug === "menwear") return "men";
+        if (slug === "womenswear" || slug === "womenwear") return "women";
+
+        return slug;
+    }
+
+    function getCategorySlugAliases(value) {
+        const slug = normalizeCategorySlug(value);
+
+        if (slug === "men") return ["men", "menswear", "menwear"];
+        if (slug === "women") return ["women", "womenswear", "womenwear"];
+
+        return [slug];
+    }
+
+    function getCategoryLabel(value) {
+        const slug = normalizeCategorySlug(value);
+        const labels = { men: "Menswear", women: "Womenswear", accessories: "Accessories" };
+        return labels[slug] || String(value || "");
+    }
+
     /* ======================================================
        ELEMENT CACHE
     ====================================================== */
@@ -1290,14 +1314,13 @@
                 data.shortDescription || "",
 
             category:
-                data.category || "",
+                getCategoryLabel(data.category || data.categorySlug),
 
             brand:
                 data.brand || "",
 
             categorySlug:
-                data.categorySlug ||
-                slugify(data.category),
+                normalizeCategorySlug(data.categorySlug || data.category),
 
             collection:
                 data.collection || "",
@@ -1457,10 +1480,8 @@
             ) {
                 reference = reference.where(
                     "categorySlug",
-                    "==",
-                    slugify(
-                        Admin.state.productCategory
-                    )
+                    "in",
+                    getCategorySlugAliases(Admin.state.productCategory)
                 );
             }
 
@@ -1853,7 +1874,7 @@
             name: product.name,
             slug: product.slug,
             sku: product.sku,
-            category: product.category,
+            category: normalizeCategorySlug(product.categorySlug || product.category),
             brand: product.brand,
             inventory: product.inventory,
             collection: product.collection,
@@ -1938,8 +1959,11 @@
             );
         }
 
+        const categoryId =
+            normalizeCategorySlug(getFormValue(form, "category"));
+
         const category =
-            getFormValue(form, "category");
+            getCategoryLabel(categoryId);
 
         const collection =
             getFormValue(form, "collection");
@@ -2028,7 +2052,7 @@
                 getFormValue(form, "brand"),
 
             categorySlug:
-                slugify(category),
+                categoryId,
 
             collection: collection,
 

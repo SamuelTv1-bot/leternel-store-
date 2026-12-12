@@ -129,6 +129,30 @@
             .replace(/^-+|-+$/g, "");
     }
 
+    function normalizeCategorySlug(value) {
+        const slug = slugify(value);
+
+        if (slug === "menswear" || slug === "menwear") return "men";
+        if (slug === "womenswear" || slug === "womenwear") return "women";
+
+        return slug;
+    }
+
+    function getCategorySlugAliases(value) {
+        const slug = normalizeCategorySlug(value);
+
+        if (slug === "men") return ["men", "menswear", "menwear"];
+        if (slug === "women") return ["women", "womenswear", "womenwear"];
+
+        return [slug];
+    }
+
+    function getCategoryLabel(value) {
+        const slug = normalizeCategorySlug(value);
+        const labels = { men: "Menswear", women: "Womenswear", accessories: "Accessories" };
+        return labels[slug] || String(value || "");
+    }
+
     /* ======================================================
        ELEMENT CACHE
     ====================================================== */
@@ -461,11 +485,10 @@
                 "",
 
             category:
-                source.category || "",
+                getCategoryLabel(source.category || source.categorySlug),
 
             categorySlug:
-                source.categorySlug ||
-                slugify(source.category),
+                normalizeCategorySlug(source.categorySlug || source.category),
 
             collection:
                 source.collection || "",
@@ -672,8 +695,8 @@
         if (values.category) {
             queryReference = queryReference.where(
                 "categorySlug",
-                "==",
-                slugify(values.category)
+                "in",
+                getCategorySlugAliases(values.category)
             );
         }
 
@@ -776,7 +799,7 @@
         return products.filter(function (product) {
             if (
                 values.category &&
-                product.categorySlug !== slugify(values.category)
+                product.categorySlug !== normalizeCategorySlug(values.category)
             ) {
                 return false;
             }
