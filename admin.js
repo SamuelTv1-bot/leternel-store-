@@ -18,24 +18,24 @@
         );
     }
 
-    if (!services || !services.auth || !services.db || !services.storage) {
+    if (!services || !services.auth || !services.db) {
         throw new Error(
-            "Firebase services were not found. Load firebase.js before admin.js."
+            "Firebase Authentication and Firestore services were not found. Load firebase.js before admin.js."
+        );
+    }
+
+    if (!window.LEternelCloudinary) {
+        throw new Error(
+            "Cloudinary upload service was not found. Load cloudinary.js before admin.js."
         );
     }
 
     const auth = services.auth;
     const db = services.db;
-    const storage = services.storage;
+    const storage = services.storage || null;
 
     const serverTimestamp =
         services.helpers.serverTimestamp;
-
-    const createStoragePath =
-        services.helpers.createStoragePath;
-
-    const generateStorageFileName =
-        services.helpers.generateStorageFileName;
 
     const Admin = {
         initialized: false,
@@ -2331,7 +2331,7 @@
             product.images.map(
                 function (image) {
                     return deleteStorageImage(
-                        image.url
+                        image
                     );
                 }
             )
@@ -2523,88 +2523,42 @@
     ) {
         validateImageFile(file);
 
-        const path =
-            createStoragePath(
-                Admin.config.productImagesFolder,
-                productId,
-                generateStorageFileName(file.name)
-            );
-
-        const reference =
-            storage.ref().child(path);
-
-        const task =
-            reference.put(file, {
-                contentType: file.type,
-                customMetadata: {
-                    productId: productId,
-                    uploadedBy:
-                        Admin.state.user
-                            ? Admin.state.user.uid
-                            : "",
-                    imageIndex: String(index)
+        const result =
+            await window.LEternelCloudinary.uploadImage(
+                file,
+                {
+                    onProgress: function (progress) {
+                        document.dispatchEvent(
+                            new CustomEvent(
+                                "admin:imageuploadprogress",
+                                {
+                                    detail: {
+                                        fileName: file.name,
+                                        progress: progress
+                                    }
+                                }
+                            )
+                        );
+                    }
                 }
-            });
-
-        const snapshot =
-            await observeUploadTask(
-                task,
-                file.name
             );
-
-        const url =
-            await snapshot.ref.getDownloadURL();
 
         return {
-            url: url,
-            path: path,
+            url: result.secureUrl,
+            provider: "cloudinary",
+            publicId: result.publicId,
+            assetId: result.assetId,
+            path: result.publicId,
+            bytes: result.bytes,
+            format: result.format,
             alt:
                 Admin.elements.productForm
                     ? getFormValue(
-                          Admin.elements
-                              .productForm,
+                          Admin.elements.productForm,
                           "name"
                       )
                     : ""
         };
-    }
-
-    function observeUploadTask(task, fileName) {
-        return new Promise(function (resolve, reject) {
-            task.on(
-                "state_changed",
-
-                function (snapshot) {
-                    const progress =
-                        snapshot.totalBytes
-                            ? (
-                                  snapshot.bytesTransferred /
-                                  snapshot.totalBytes
-                              ) * 100
-                            : 0;
-
-                    document.dispatchEvent(
-                        new CustomEvent(
-                            "admin:imageuploadprogress",
-                            {
-                                detail: {
-                                    fileName:
-                                        fileName,
-                                    progress:
-                                        progress
-                                }
-                            }
-                        )
-                    );
-                },
-
-                reject,
-
-                function () {
-                    resolve(task.snapshot);
-                }
-            );
-        });
     }
 
     async function deleteStorageImage(urlOrPath) {
@@ -2612,25 +2566,41 @@
             return false;
         }
 
+        // Cloudinary assets cannot be deleted from an unsigned browser
+        // upload. Keep the asset intact rather than exposing API secrets.
+        if (
+            (
+                typeof urlOrPath === "object" &&
+                urlOrPath.provider === "cloudinary"
+            ) ||
+            String(urlOrPath).indexOf("res.cloudinary.com/") !== -1
+        ) {
+            console.info(
+                "[Admin] Cloudinary image removed from the product record; " +
+                "the Media Library asset is retained."
+            );
+            return false;
+        }
+
+        // Legacy Firebase Storage URLs are handled only when Storage
+        // is available. New product uploads no longer use Firebase Storage.
+        if (!storage) {
+            return false;
+        }
+
         try {
             const reference =
-                urlOrPath.startsWith("http")
-                    ? storage.refFromURL(
-                          urlOrPath
-                      )
-                    : storage.ref().child(
-                          urlOrPath
-                      );
+                String(urlOrPath).startsWith("http")
+                    ? storage.refFromURL(urlOrPath)
+                    : storage.ref().child(urlOrPath);
 
             await reference.delete();
-
             return true;
         } catch (error) {
             console.warn(
-                "[Admin] Storage image could not be deleted:",
+                "[Admin] Legacy Storage image could not be deleted:",
                 error
             );
-
             return false;
         }
     }
