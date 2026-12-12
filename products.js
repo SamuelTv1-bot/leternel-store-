@@ -3203,6 +3203,44 @@
     ====================================================== */
 
     function bindCatalogEvents() {
+        // Homepage collection cards must carry their selected category
+        // into the shop route instead of opening the unfiltered catalogue.
+        document.addEventListener(
+            "click",
+            function (event) {
+                const card = event.target.closest(
+                    ".collections-preview .collection-card[data-filter]"
+                );
+
+                if (!card) {
+                    return;
+                }
+
+                const category = normalizeCategorySlug(
+                    card.dataset.filter
+                );
+
+                if (!category) {
+                    return;
+                }
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                if (router) {
+                    router.navigate({
+                        name: "shop",
+                        query: {
+                            category: category
+                        }
+                    });
+                } else {
+                    setFilter("category", category);
+                }
+            },
+            true
+        );
+
         Products.elements.categoryFilters.forEach(
             function (control) {
                 control.addEventListener(
