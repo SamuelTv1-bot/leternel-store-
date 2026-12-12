@@ -16485,7 +16485,10 @@ body.drawer-open { overflow: hidden; }
         font-size: .85rem;
     }
     #shop-page .product-grid,
-    #shop-page #product-grid {
+    #shop-page #product-grid,
+    #shop-page #main-product-grid,
+    #shop-page #shop-products-grid,
+    #shop-page .shop-product-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
