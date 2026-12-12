@@ -1481,6 +1481,10 @@
                 error
             );
         }
+
+        document.dispatchEvent(
+            new CustomEvent("products:shoprendered")
+        );
     }
 
     function renderResultCount() {
