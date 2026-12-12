@@ -2331,7 +2331,7 @@
             product.images.map(
                 function (image) {
                     return deleteStorageImage(
-                        image.url
+                        image
                     );
                 }
             )
@@ -2545,6 +2545,7 @@
 
         return {
             url: result.secureUrl,
+            provider: "cloudinary",
             publicId: result.publicId,
             assetId: result.assetId,
             path: result.publicId,
@@ -2568,6 +2569,10 @@
         // Cloudinary assets cannot be deleted from an unsigned browser
         // upload. Keep the asset intact rather than exposing API secrets.
         if (
+            (
+                typeof urlOrPath === "object" &&
+                urlOrPath.provider === "cloudinary"
+            ) ||
             String(urlOrPath).indexOf("res.cloudinary.com/") !== -1
         ) {
             console.info(
