@@ -119,6 +119,7 @@
     function cacheElements() {
         Wishlist.elements = {
             drawer:
+                getById("wishlistDrawer") ||
                 getById("wishlist-drawer") ||
                 query(".wishlist-drawer"),
 
@@ -127,6 +128,7 @@
                 query("[data-wishlist-items]"),
 
             drawerEmpty:
+                getById("wishlist-empty") ||
                 getById("wishlist-empty-state") ||
                 query("[data-wishlist-empty]"),
 
@@ -151,7 +153,7 @@
                 query("[data-account-wishlist-empty]"),
 
             countElements: queryAll(
-                "[data-wishlist-item-count]"
+                "#wishlist-count, #wishlistCount, [data-wishlist-item-count], [data-wishlist-count], .wishlist-count"
             )
         };
     }
@@ -1364,6 +1366,11 @@
                 !hasItems;
         }
 
+        if (Wishlist.elements.drawerItems) {
+            Wishlist.elements.drawerItems.hidden =
+                !hasItems;
+        }
+
         if (Wishlist.elements.accountEmpty) {
             Wishlist.elements.accountEmpty.hidden =
                 hasItems;
@@ -1373,6 +1380,38 @@
             Wishlist.elements.accountGrid.hidden =
                 !hasItems;
         }
+    }
+
+    function openWishlist() {
+        const drawer = Wishlist.elements.drawer;
+        if (!drawer) {
+            console.warn("[Wishlist] Drawer element was not found.");
+            return false;
+        }
+        drawer.classList.add("active");
+        drawer.setAttribute("aria-hidden", "false");
+        const overlay = getById("globalOverlay");
+        if (overlay) {
+            overlay.classList.add("active");
+            overlay.setAttribute("aria-hidden", "false");
+        }
+        document.body.classList.add("drawer-open");
+        return true;
+    }
+
+    function closeWishlist() {
+        const drawer = Wishlist.elements.drawer;
+        if (drawer) {
+            drawer.classList.remove("active", "open");
+            drawer.setAttribute("aria-hidden", "true");
+        }
+        const overlay = getById("globalOverlay");
+        if (overlay) {
+            overlay.classList.remove("active");
+            overlay.setAttribute("aria-hidden", "true");
+        }
+        document.body.classList.remove("drawer-open");
+        return true;
     }
 
     function renderLoading(loading) {
@@ -1616,6 +1655,28 @@
     }
 
     function bindEvents() {
+        [getById("wishlistBtn"), getById("mobileWishlist")]
+            .filter(Boolean)
+            .forEach(function (button) {
+                button.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    openWishlist();
+                });
+            });
+
+        const closeButton = getById("closeWishlist");
+        if (closeButton) {
+            closeButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                closeWishlist();
+            });
+        }
+
+        const overlay = getById("globalOverlay");
+        if (overlay) {
+            overlay.addEventListener("click", closeWishlist);
+        }
+
         document.addEventListener(
             "click",
             function (event) {
@@ -1879,8 +1940,12 @@
         refreshAllItems;
 
     Wishlist.render = render;
+    Wishlist.open = openWishlist;
+    Wishlist.close = closeWishlist;
     Wishlist.persist =
         persistWishlist;
+
+    app.openWishlist = openWishlist;
 
     window.LEternelWishlist =
         Wishlist;
