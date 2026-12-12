@@ -986,6 +986,49 @@
         }
     }
 
+    function waitForRouteContent(match) {
+        let eventName = null;
+
+        if (match.route.name === "product") {
+            eventName = "products:detailrendered";
+        } else if (
+            match.route.name === "shop" ||
+            match.route.name === "collection"
+        ) {
+            eventName = "products:shoprendered";
+        }
+
+        if (!eventName) {
+            return Promise.resolve();
+        }
+
+        return new Promise(function (resolve) {
+            let finished = false;
+            const finish = function () {
+                if (finished) {
+                    return;
+                }
+                finished = true;
+                window.clearTimeout(timeout);
+                document.removeEventListener(eventName, handleContentReady);
+                resolve();
+            };
+            const handleContentReady = function (event) {
+                if (
+                    match.route.name === "product" &&
+                    event.detail &&
+                    event.detail.product &&
+                    String(event.detail.product.id) !== String(match.params.id)
+                ) {
+                    return;
+                }
+                finish();
+            };
+            const timeout = window.setTimeout(finish, 2500);
+            document.addEventListener(eventName, handleContentReady);
+        });
+    }
+
     function restoreScrollPosition(match) {
         let saved = null;
 
@@ -1177,6 +1220,7 @@
         }
 
         if (settings.restoreScroll) {
+            await waitForRouteContent(match);
             restoreScrollPosition(match);
         }
 
@@ -1217,6 +1261,7 @@
             window.location.hash === buildHash(fullPath);
 
         if (!settings.skipHistory && !samePath) {
+            saveCurrentScrollPosition();
             const method = settings.replace
                 ? "replaceState"
                 : "pushState";
