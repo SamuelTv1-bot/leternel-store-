@@ -153,7 +153,7 @@
                 query("[data-account-wishlist-empty]"),
 
             countElements: queryAll(
-                "#wishlist-count, #wishlistCount, [data-wishlist-item-count], [data-wishlist-count], .wishlist-count"
+                "[data-wishlist-item-count]"
             )
         };
     }
