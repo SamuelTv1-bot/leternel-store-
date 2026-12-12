@@ -1525,6 +1525,18 @@
                 "aria-pressed",
                 String(Boolean(active))
             );
+            button.setAttribute(
+                "aria-label",
+                active
+                    ? "Remove from wishlist"
+                    : "Add to wishlist"
+            );
+
+            const icon = query("i", button);
+            if (icon) {
+                icon.classList.toggle("fa-solid", Boolean(active));
+                icon.classList.toggle("fa-regular", !active);
+            }
 
             const label =
                 query(
