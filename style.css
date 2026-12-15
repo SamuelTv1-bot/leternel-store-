@@ -17348,3 +17348,32 @@ body.drawer-open { overflow: hidden; }
         transition: none;
     }
 }
+
+
+/* Consistent, clearly visible newsletter action on desktop and mobile. */
+.newsletter-form button {
+    min-height: 58px;
+    padding: 0 28px;
+    border: 1px solid var(--color-accent);
+    border-radius: 50px;
+    background: var(--color-accent);
+    color: #111;
+    font-weight: 750;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    box-shadow: 0 8px 22px rgba(0,0,0,.16);
+    transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.newsletter-form button:hover,
+.newsletter-form button:focus-visible {
+    background: #d1b77f;
+    box-shadow: 0 11px 26px rgba(0,0,0,.2);
+    transform: translateY(-1px);
+}
+
+.newsletter-form button:disabled {
+    cursor: wait;
+    opacity: .7;
+    transform: none;
+}
