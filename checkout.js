@@ -224,14 +224,15 @@
 
             orderItems:
                 getById("checkout-order-items") ||
+                getById("checkout-items") ||
                 query("[data-checkout-items]"),
 
             subtotalElements: queryAll(
-                "[data-checkout-subtotal]"
+                "[data-checkout-subtotal], #checkout-subtotal"
             ),
 
             shippingElements: queryAll(
-                "[data-checkout-shipping]"
+                "[data-checkout-shipping], #checkout-shipping"
             ),
 
             discountElements: queryAll(
@@ -243,7 +244,7 @@
             ),
 
             totalElements: queryAll(
-                "[data-checkout-total]"
+                "[data-checkout-total], #checkout-total"
             ),
 
             deliveryOptions: queryAll(
