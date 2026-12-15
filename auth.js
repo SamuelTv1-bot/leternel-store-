@@ -1166,6 +1166,20 @@
             prompt: "select_account"
         });
 
+        /*
+         * Mobile browsers are more reliable with a full-page redirect
+         * than a secondary authentication popup. Desktop keeps the
+         * existing popup experience.
+         */
+        const useRedirect =
+            window.matchMedia &&
+            window.matchMedia("(max-width: 768px)").matches;
+
+        if (useRedirect) {
+            await auth.signInWithRedirect(provider);
+            return null;
+        }
+
         const result =
             await auth.signInWithPopup(provider);
 
@@ -1183,6 +1197,37 @@
         );
 
         return result.user;
+    }
+
+    function handleGoogleRedirectResult() {
+        if (typeof auth.getRedirectResult !== "function") {
+            return;
+        }
+
+        auth.getRedirectResult()
+            .then(async function (result) {
+                if (!result || !result.user) {
+                    return;
+                }
+
+                await ensureUserProfile(result.user, {
+                    displayName: result.user.displayName || "Customer",
+                    photoURL: result.user.photoURL || ""
+                });
+
+                app.showToast({
+                    type: "success",
+                    title: "Welcome",
+                    message: "You are now signed in with Google."
+                });
+
+                if (typeof app.closeAuth === "function") {
+                    app.closeAuth();
+                }
+            })
+            .catch(function (error) {
+                handleAuthError(error);
+            });
     }
 
     async function handleGoogleSignIn(event) {
@@ -2214,6 +2259,7 @@
         bindPasswordStrengthEvents();
         bindDelegatedEvents();
         observeAuthState();
+        handleGoogleRedirectResult();
 
         Auth.initialized = true;
 
