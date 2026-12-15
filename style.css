@@ -17010,3 +17010,341 @@ body.drawer-open { overflow: hidden; }
         transition: none;
     }
 }
+
+
+/* ==========================================================
+   L’ÉTERNEL MOBILE + HOMEPAGE POLISH — DEC 2026
+========================================================== */
+
+/* The artwork now determines the mobile hero height instead of
+   centring a landscape GIF inside a tall empty viewport. */
+@media (max-width: 600px) {
+    .hero-animation-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        min-height: 0;
+        height: auto;
+        padding: 0 0 22px;
+    }
+
+    .hero-animation-background {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        aspect-ratio: 508 / 337;
+        flex: 0 0 auto;
+    }
+
+    .hero-animation-background img {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .hero-animation-overlay {
+        inset: 0 0 auto;
+        height: auto;
+        aspect-ratio: 508 / 337;
+        background: linear-gradient(to bottom, rgba(0,0,0,.02), rgba(0,0,0,.28));
+    }
+
+    .hero-animation-content {
+        padding: 18px 16px 0;
+    }
+
+    .collections-preview,
+    .brand-story,
+    .featured-products,
+    .instagram-feed {
+        padding-top: 58px;
+        padding-bottom: 58px;
+    }
+
+    .section-heading {
+        width: calc(100% - 36px);
+        margin-right: auto;
+        margin-left: auto;
+        padding: 0;
+    }
+
+    .section-heading h2 {
+        font-size: clamp(1.8rem, 8vw, 2.35rem);
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+    }
+
+    .collection-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .collection-card,
+    .collection-card.large {
+        min-height: 390px;
+    }
+
+    .story-image img {
+        height: 420px;
+    }
+
+    .editorial-banner {
+        margin-top: 54px;
+        margin-bottom: 54px;
+        padding: 46px 24px;
+    }
+
+    .newsletter {
+        padding: 68px 0;
+    }
+
+    .newsletter h2 {
+        font-size: clamp(2rem, 8vw, 2.6rem);
+        line-height: 1.15;
+    }
+
+    .newsletter-form {
+        width: calc(100% - 36px);
+        margin: 0 auto;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .newsletter-form input {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        min-height: 54px;
+        border-radius: 12px;
+    }
+
+    .newsletter-form button {
+        width: 100%;
+        min-height: 54px;
+        border: 1px solid var(--color-accent);
+        border-radius: 12px;
+        background: var(--color-accent);
+        color: #111;
+        font-weight: 750;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        box-shadow: 0 8px 22px rgba(0,0,0,.18);
+    }
+
+    .instagram-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+/* Product grids remain two columns on mobile, but a lone result
+   uses the available width instead of looking stranded on one side. */
+@media (max-width: 768px) {
+    .product-grid,
+    #main-product-grid,
+    #shop-products-grid,
+    [data-shop-products],
+    .shop-product-grid,
+    #related-products-grid,
+    .loading-grid {
+        width: calc(100% - 28px);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .product-grid > .product-card:only-child,
+    #main-product-grid > .product-card:only-child,
+    #related-products-grid > .product-card:only-child {
+        grid-column: 1 / -1;
+        width: min(100%, 430px);
+        justify-self: center;
+    }
+
+    body {
+        padding-bottom: calc(132px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-bottom-nav {
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        left: 10px;
+        min-height: 70px;
+        padding: 7px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .mobile-bottom-nav-item {
+        min-width: 0;
+        min-height: 54px;
+        padding: 5px 1px;
+        color: #777;
+        font-size: .72rem;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-bottom-nav-item i {
+        font-size: 1rem;
+        line-height: 1;
+    }
+
+    .mobile-bottom-nav-item span {
+        white-space: nowrap;
+        font-size: clamp(.54rem, 2.2vw, .66rem);
+        line-height: 1.1;
+    }
+
+    .mobile-bottom-nav-item:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    .footer-main {
+        padding: 58px 0 38px;
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px 22px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-bottom-inner {
+        min-height: 76px;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 10px;
+        padding: 18px 0;
+    }
+}
+
+/* Editorial gallery tiles */
+.journal-image {
+    min-width: 0;
+    overflow: hidden;
+    aspect-ratio: 1 / 1.12;
+    border-radius: 14px;
+    background: #e9e5df;
+}
+
+.journal-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s ease;
+}
+
+.journal-image:hover img {
+    transform: scale(1.045);
+}
+
+/* Contact and footer hierarchy */
+.contact-grid-polished {
+    width: min(92%, 900px);
+    margin: 36px auto 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.contact-card {
+    padding: 30px;
+    border: 1px solid rgba(184,156,99,.2);
+    border-radius: 18px;
+    background: rgba(255,255,255,.035);
+}
+
+.contact-card-icon {
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: rgba(184,156,99,.13);
+    color: var(--color-accent);
+}
+
+.contact-card h3 {
+    margin-bottom: 9px;
+}
+
+.contact-card p,
+.footer-social-note {
+    color: rgba(255,255,255,.62);
+    line-height: 1.75;
+}
+
+.site-footer .footer-main {
+    padding: 66px 0 52px;
+}
+
+.site-footer .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(130px, .7fr));
+    gap: 34px;
+}
+
+.site-footer .footer-logo {
+    margin-bottom: 16px;
+    font-size: 1.85rem;
+}
+
+.site-footer .footer-brand p {
+    margin-bottom: 16px;
+    font-size: .9rem;
+}
+
+.site-footer .footer-column h4 {
+    margin-bottom: 16px;
+}
+
+.site-footer .footer-links {
+    gap: 12px;
+}
+
+.footer-link-pending {
+    opacity: .55;
+    cursor: default;
+}
+
+.footer-link-pending::after {
+    display: none;
+}
+
+.footer-back-top {
+    color: rgba(255,255,255,.72);
+    font-size: .82rem;
+}
+
+.footer-back-top:hover {
+    color: #fff;
+}
+
+@media (max-width: 600px) {
+    .contact-grid-polished {
+        grid-template-columns: 1fr;
+    }
+
+    .site-footer .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 18px;
+    }
+
+    .site-footer .footer-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .journal-image img {
+        transition: none;
+    }
+}
