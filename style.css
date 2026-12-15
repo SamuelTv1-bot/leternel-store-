@@ -17377,3 +17377,203 @@ body.drawer-open { overflow: hidden; }
     opacity: .7;
     transform: none;
 }
+
+
+/* ==========================================================
+   MOBILE REVIEW FIXES — admin, contact and fixed controls
+========================================================== */
+
+/* Keep fixed mobile controls clear of the page content and each other. */
+.back-to-top {
+    position: fixed;
+    right: 18px;
+    bottom: 98px;
+    z-index: 1340;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 50%;
+    background: #111;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity .2s ease, visibility .2s ease, transform .2s ease;
+}
+.back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+/* The admin screen uses the legacy .admin-wrapper layout. Constrain every
+   dashboard child so wide tables scroll inside their own panel, not the page. */
+body.page-admin,
+body.page-admin #admin-page,
+body.page-admin .admin-wrapper,
+body.page-admin .admin-section {
+    min-width: 0;
+    max-width: 100%;
+}
+body.page-admin {
+    overflow-x: hidden;
+}
+body.page-admin .admin-wrapper {
+    width: min(100% - 32px, 1500px);
+}
+body.page-admin .admin-header,
+body.page-admin .admin-section,
+body.page-admin .admin-dashboard-panels,
+body.page-admin .admin-dashboard-panel {
+    min-width: 0;
+    max-width: 100%;
+}
+body.page-admin .admin-navigation {
+    min-width: 0;
+    max-width: 100%;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}
+body.page-admin .admin-section table {
+    max-width: 100%;
+    min-width: 0;
+}
+body.page-admin .admin-table-wrapper,
+body.page-admin .admin-section .table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+body.page-admin .admin-top-products {
+    min-width: 0;
+    width: 100%;
+}
+body.page-admin .admin-top-product {
+    grid-template-columns: 34px 48px minmax(0, 1fr) auto;
+    gap: 10px;
+    min-width: 0;
+}
+body.page-admin .admin-top-product > div {
+    min-width: 0;
+}
+body.page-admin .admin-top-product strong,
+body.page-admin .admin-top-product span {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+}
+body.page-admin .admin-top-product strong {
+    font-size: .82rem;
+}
+body.page-admin .admin-top-product > b {
+    max-width: 92px;
+    overflow-wrap: anywhere;
+    text-align: right;
+    font-size: .76rem;
+}
+body.page-admin .admin-product-cell {
+    min-width: 0;
+}
+body.page-admin .admin-product-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.contact-phone a {
+    display: inline-block;
+    color: inherit;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+.contact-actions {
+    margin-top: 14px;
+}
+.contact-actions .secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+@media (max-width: 620px) {
+    body {
+        padding-bottom: calc(156px + env(safe-area-inset-bottom));
+    }
+    .back-to-top {
+        right: 18px;
+        bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    body.page-admin .admin-wrapper {
+        width: calc(100% - 20px);
+        padding: 12px 0 48px;
+    }
+    body.page-admin .admin-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 12px;
+        padding: 16px;
+    }
+    body.page-admin .admin-header > div:first-child {
+        grid-column: 1 / -1;
+    }
+    body.page-admin .admin-header > button {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+    body.page-admin .admin-navigation {
+        grid-column: 1 / -1;
+        width: 100%;
+        padding: 2px 0 8px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+    body.page-admin .admin-navigation a {
+        min-height: 40px;
+        padding: 0 13px;
+        white-space: nowrap;
+    }
+    body.page-admin .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    body.page-admin .admin-dashboard-panels {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+    body.page-admin .admin-dashboard-panel {
+        padding: 16px;
+    }
+    body.page-admin .admin-top-product {
+        grid-template-columns: 28px 42px minmax(0, 1fr);
+        gap: 8px;
+    }
+    body.page-admin .admin-top-product > b {
+        grid-column: 3;
+        max-width: none;
+        text-align: left;
+    }
+    body.page-admin .admin-top-product img {
+        width: 42px;
+        height: 54px;
+    }
+    body.page-admin .admin-section {
+        overflow: hidden;
+    }
+    body.page-admin .admin-section table {
+        width: 100%;
+    }
+    .contact-grid-polished {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .contact-card {
+        padding: 24px 20px;
+    }
+}
