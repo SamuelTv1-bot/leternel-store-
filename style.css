@@ -17577,3 +17577,51 @@ body.page-admin .admin-product-info {
         padding: 24px 20px;
     }
 }
+
+
+/* ==========================================================
+   MOBILE BOTTOM NAV — CONTENT CLEARANCE AND SCROLL BEHAVIOUR
+========================================================== */
+@media (max-width: 768px) {
+    body:not(.page-admin) {
+        padding-bottom: calc(156px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-bottom-nav {
+        position: fixed;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        left: 10px;
+        z-index: 1350;
+        min-height: 70px;
+        transform: translateY(0);
+        transition: transform .24s ease, opacity .24s ease;
+        will-change: transform;
+    }
+
+    .mobile-bottom-nav.is-hidden {
+        transform: translateY(calc(100% + 18px));
+        opacity: .98;
+        pointer-events: none;
+    }
+
+    /* Keep the footer's accessible Back to top link; avoid a second
+       floating control competing with the fixed bottom navigation. */
+    #backToTop,
+    .back-to-top,
+    .scroll-to-top {
+        display: none !important;
+    }
+
+    .mobile-bottom-nav:focus-within {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-bottom-nav {
+        transition: none;
+    }
+}
