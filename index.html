@@ -35,7 +35,7 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <link rel="stylesheet"
-          href="style.css?v=20261212-product-cards1">
+          href="style.css?v=20261215-home-animation1">
 
 </head>
 
@@ -303,56 +303,28 @@ class="view-section active-view">
 HERO SECTION
 ========================================== -->
 
-<section class="hero">
+<section class="hero hero-animation-hero" aria-label="L'ÉTERNEL brand introduction">
 
-    <div class="hero-background">
+    <div class="hero-background hero-animation-background">
         <img
-            src="https://images.unsplash.com/photo-1496747611176-843222e1e57f?q=80&w=2000&auto=format&fit=crop"
-            alt="Luxury Fashion">
+            src="https://res.cloudinary.com/lgmssscm/image/upload/ChatGPT_Image_Dec_15_2026_10_51_18_AM.gif"
+            alt="L'ÉTERNEL animated luxury fashion brand presentation"
+            width="508"
+            height="337"
+            fetchpriority="high"
+            decoding="async">
     </div>
 
-    <div class="hero-overlay"></div>
+    <div class="hero-overlay hero-animation-overlay" aria-hidden="true"></div>
 
-    <div class="hero-content">
-
-        <span class="hero-subtitle">
-            Autumn • Winter Collection
-        </span>
-
-        <h1>
-            Timeless Pieces.<br>
-            Crafted for Eternity.
-        </h1>
-
-        <p>
-
-            Quiet luxury designed for modern elegance.
-            Premium fabrics.
-            Exceptional craftsmanship.
-            Enduring style.
-
-        </p>
-
-        <div class="hero-buttons">
-
-            <button
-                class="primary-btn"
-                data-target="shop-page">
-
-                Shop Collection
-
-            </button>
-
-            <button
-                class="secondary-btn"
-                data-target="heritage-page">
-
-                Discover Our Story
-
-            </button>
-
-        </div>
-
+    <div class="hero-content hero-animation-content">
+        <a
+            href="#/shop"
+            data-route="/shop"
+            class="hero-animation-cta">
+            Shop Now
+            <span aria-hidden="true">→</span>
+        </a>
     </div>
 
 </section>
