@@ -35,7 +35,7 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <link rel="stylesheet"
-          href="style.css?v=20261215-mobile-admin-contact2">
+          href="style.css?v=20261215-mobile-nav-fix1">
 
 </head>
 
@@ -2494,18 +2494,56 @@ APPLICATION SCRIPTS
 <script>
 (function () {
     const backToTop = document.getElementById("backToTop");
-    if (!backToTop) return;
+    const mobileNav = document.querySelector(".mobile-bottom-nav");
 
-    function updateBackToTop() {
-        backToTop.classList.toggle("visible", window.scrollY > 420);
+    if (backToTop) {
+        function updateBackToTop() {
+            backToTop.classList.toggle("visible", window.scrollY > 420);
+        }
+
+        backToTop.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        window.addEventListener("scroll", updateBackToTop, { passive: true });
+        updateBackToTop();
     }
 
-    backToTop.addEventListener("click", function () {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+    if (mobileNav) {
+        let lastScrollY = Math.max(0, window.scrollY);
+        let ticking = false;
+        const mobileViewport = window.matchMedia("(max-width: 768px)");
 
-    window.addEventListener("scroll", updateBackToTop, { passive: true });
-    updateBackToTop();
+        function updateMobileNav() {
+            const currentScrollY = Math.max(0, window.scrollY);
+            const delta = currentScrollY - lastScrollY;
+
+            if (!mobileViewport.matches || currentScrollY < 48 || delta < -6) {
+                mobileNav.classList.remove("is-hidden");
+            } else if (delta > 8 && currentScrollY > 120) {
+                mobileNav.classList.add("is-hidden");
+            }
+
+            lastScrollY = currentScrollY;
+            ticking = false;
+        }
+
+        window.addEventListener("scroll", function () {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(updateMobileNav);
+        }, { passive: true });
+
+        mobileNav.addEventListener("focusin", function () {
+            mobileNav.classList.remove("is-hidden");
+        });
+
+        window.addEventListener("resize", function () {
+            if (!mobileViewport.matches) {
+                mobileNav.classList.remove("is-hidden");
+            }
+        }, { passive: true });
+    }
 })();
 </script>
 
