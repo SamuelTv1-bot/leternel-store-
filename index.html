@@ -35,7 +35,7 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <link rel="stylesheet"
-          href="style.css?v=20261215-homepage-polish1">
+          href="style.css?v=20261215-mobile-admin-contact2">
 
 </head>
 
@@ -2490,6 +2490,24 @@ APPLICATION SCRIPTS
 
 
 </div>
+
+<script>
+(function () {
+    const backToTop = document.getElementById("backToTop");
+    if (!backToTop) return;
+
+    function updateBackToTop() {
+        backToTop.classList.toggle("visible", window.scrollY > 420);
+    }
+
+    backToTop.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    window.addEventListener("scroll", updateBackToTop, { passive: true });
+    updateBackToTop();
+})();
+</script>
 
 </body>
 </html>
