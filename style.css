@@ -2316,6 +2316,26 @@ transform:none;
 
 }
 
+.newsletter .newsletter-feedback{
+
+    min-height:1.5em;
+
+    margin:18px auto 0;
+
+    color:#bfe8ca;
+
+    font-size:.95rem;
+
+    line-height:1.5;
+
+}
+
+.newsletter .newsletter-feedback[data-state="error"]{
+
+    color:#ffb8b8;
+
+}
+
 /* ==========================
    INSTAGRAM
 ========================== */

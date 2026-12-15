@@ -531,7 +531,7 @@ NEWSLETTER
 
 <section class="newsletter">
 
-    <div class="newsletter-container">
+    <div class="newsletter-container container">
 
         <h2>
 
@@ -547,7 +547,7 @@ NEWSLETTER
 
         </p>
 
-        <form id="newsletter-form">
+        <form id="newsletter-form" class="newsletter-form">
 
             <input
 
@@ -555,17 +555,29 @@ NEWSLETTER
 
                 id="newsletter-email"
 
+                name="email"
+
                 placeholder="Email Address"
+
+                autocomplete="email"
+
+                aria-label="Email address"
 
                 required>
 
-            <button>
+            <button type="submit">
 
                 Subscribe
 
             </button>
 
         </form>
+
+        <p id="newsletter-feedback"
+           class="newsletter-feedback"
+           role="status"
+           aria-live="polite"
+           hidden></p>
 
     </div>
 
@@ -2643,6 +2655,7 @@ APPLICATION SCRIPTS
 <script src="admin.js?v=20261212-categories2"></script>
 <script src="ui.js?v=20261211-adminfix3"></script>
 <script src="store-controls.js"></script>
+<script src="newsletter.js?v=20261215-newsletter1"></script>
 
 
 </div>
