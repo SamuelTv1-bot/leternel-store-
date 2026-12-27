@@ -112,6 +112,7 @@
             editingProduct: null,
             uploadedImages: [],
             pendingImageFiles: [],
+            pendingImagePreviewUrls: [],
 
             unsubscribeOrders: null
         },
@@ -2477,11 +2478,15 @@
                 })
                 .join("");
 
+        const nextPreviewUrls = [];
+
         const pendingHTML =
             Admin.state.pendingImageFiles
                 .map(function (file, index) {
                     const url =
                         URL.createObjectURL(file);
+
+                    nextPreviewUrls.push(url);
 
                     return [
                         '<article class="admin-upload-preview pending" data-pending-image-index="' +
@@ -2510,6 +2515,13 @@
 
         container.innerHTML =
             uploadedHTML + pendingHTML;
+
+        Admin.state.pendingImagePreviewUrls.forEach(function (url) {
+            URL.revokeObjectURL(url);
+        });
+
+        Admin.state.pendingImagePreviewUrls =
+            nextPreviewUrls;
     }
 
     async function uploadPendingImages(productId) {
