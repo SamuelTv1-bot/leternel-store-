@@ -2655,93 +2655,106 @@
         });
     }
 
-    function addVariantRow(variant) {
-        const container =
-            Admin.elements.variantContainer;
+    function buildVariantSelectOptions(options, selectedValue) {
+        const selected = String(selectedValue || "").trim();
+        const known = options.slice();
+        if (selected && known.indexOf(selected) === -1) known.unshift(selected);
+        return known.map(function (option) {
+            return '<option value="' + escapeHTML(option) + '"' +
+                (option === selected ? " selected" : "") + ">" +
+                escapeHTML(option) + "</option>";
+        }).join("");
+    }
 
-        if (!container) {
-            return;
-        }
+    function addVariantRow(variant) {
+        const container = Admin.elements.variantContainer;
+        if (!container) return;
 
         const value = variant || {};
+        const sizeOptions = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "One Size"];
+        const colorOptions = [
+            "Black", "White", "Navy", "Blue", "Grey", "Charcoal",
+            "Brown", "Beige", "Cream", "Red", "Burgundy", "Pink",
+            "Green", "Olive", "Yellow", "Orange", "Purple"
+        ];
+        const size = String(value.size || "").trim();
+        const color = String(value.color || "").trim();
+        const row = document.createElement("div");
 
-        const row =
-            document.createElement("div");
-
-        row.className =
-            "admin-variant-row";
-
-        row.dataset.variantId =
-            value.id ||
-            createVariantId(value);
-
+        row.className = "admin-variant-row";
+        row.dataset.variantId = value.id || createVariantId(value);
         row.innerHTML = [
             '<div class="admin-form-group">',
             "<label>Size</label>",
-            '<input type="text" data-variant-size value="' +
-                escapeHTML(
-                    value.size || ""
-                ) +
-                '" placeholder="M">',
+            '<select data-variant-size aria-label="Choose size">',
+            '<option value="">Choose size</option>',
+            buildVariantSelectOptions(sizeOptions, size),
+            '<option value="__custom__">Other size…</option>',
+            "</select>",
+            '<input type="text" data-variant-size-custom aria-label="Custom size" placeholder="Enter size" hidden>',
             "</div>",
-
             '<div class="admin-form-group">',
             "<label>Colour</label>",
-            '<input type="text" data-variant-color value="' +
-                escapeHTML(
-                    value.color || ""
-                ) +
-                '" placeholder="Black">',
+            '<select data-variant-color aria-label="Choose colour">',
+            '<option value="">Choose colour</option>',
+            buildVariantSelectOptions(colorOptions, color),
+            '<option value="__custom__">Other colour…</option>',
+            "</select>",
+            '<input type="text" data-variant-color-custom aria-label="Custom colour" placeholder="Enter colour" hidden>',
             "</div>",
-
             '<div class="admin-form-group">',
             "<label>Colour hex</label>",
             '<input type="text" data-variant-color-hex value="' +
-                escapeHTML(
-                    value.colorHex ||
-                    value.hex ||
-                    ""
-                ) +
-                '" placeholder="#111111">',
+                escapeHTML(value.colorHex || value.hex || "") + '" placeholder="#111111">',
             "</div>",
-
             '<div class="admin-form-group">',
             "<label>SKU</label>",
             '<input type="text" data-variant-sku value="' +
-                escapeHTML(
-                    value.sku || ""
-                ) +
-                '" placeholder="LET-001-M-BLK">',
+                escapeHTML(value.sku || "") + '" placeholder="LET-001-M-BLK">',
             "</div>",
-
             '<div class="admin-form-group">',
             "<label>Stock</label>",
             '<input type="number" min="0" data-variant-stock value="' +
-                escapeHTML(
-                    toNumber(
-                        value.stock,
-                        0
-                    )
-                ) +
-                '">',
+                escapeHTML(toNumber(value.stock, 0)) + '">',
             "</div>",
-
             '<div class="admin-form-group">',
             "<label>Price override</label>",
             '<input type="number" min="0" data-variant-price value="' +
-                escapeHTML(
-                    value.price === undefined ||
-                    value.price === null
-                        ? ""
-                        : value.price
-                ) +
-                '">',
+                escapeHTML(value.price === undefined || value.price === null ? "" : value.price) + '">',
             "</div>",
-
             '<button type="button" class="admin-variant-remove" data-admin-variant-remove aria-label="Remove variant">',
             '<i class="fa-solid fa-xmark"></i>',
             "</button>"
         ].join("");
+
+        const sizeSelect = query("[data-variant-size]", row);
+        const colorSelect = query("[data-variant-color]", row);
+        const sizeCustom = query("[data-variant-size-custom]", row);
+        const colorCustom = query("[data-variant-color-custom]", row);
+
+        if (size && sizeOptions.indexOf(size) === -1) {
+            sizeSelect.value = "__custom__";
+            sizeCustom.value = size;
+            sizeCustom.hidden = false;
+        }
+        if (color && colorOptions.indexOf(color) === -1) {
+            colorSelect.value = "__custom__";
+            colorCustom.value = color;
+            colorCustom.hidden = false;
+        }
+
+        sizeSelect.addEventListener("change", function () {
+            const custom = sizeSelect.value === "__custom__";
+            sizeCustom.hidden = !custom;
+            if (!custom) sizeCustom.value = "";
+            if (custom) sizeCustom.focus();
+        });
+        colorSelect.addEventListener("change", function () {
+            const custom = colorSelect.value === "__custom__";
+            colorCustom.hidden = !custom;
+            if (!custom) colorCustom.value = "";
+            if (custom) colorCustom.focus();
+        });
 
         container.appendChild(row);
         updateVariantInventoryDisplay();
@@ -2807,17 +2820,14 @@
             container
         )
             .map(function (row) {
-                const size =
-                    getVariantValue(
-                        row,
-                        "[data-variant-size]"
-                    );
-
-                const color =
-                    getVariantValue(
-                        row,
-                        "[data-variant-color]"
-                    );
+                const sizeSelect = getVariantValue(row, "[data-variant-size]");
+                const colorSelect = getVariantValue(row, "[data-variant-color]");
+                const size = sizeSelect === "__custom__"
+                    ? getVariantValue(row, "[data-variant-size-custom]")
+                    : sizeSelect;
+                const color = colorSelect === "__custom__"
+                    ? getVariantValue(row, "[data-variant-color-custom]")
+                    : colorSelect;
 
                 const stock =
                     Math.max(
