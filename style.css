@@ -17663,3 +17663,76 @@ body.page-admin .admin-product-info {
         grid-column: 1 / -1;
     }
 }
+
+
+/* Mobile admin usability fixes: keep variant cards inside the viewport. */
+@media (max-width: 620px) {
+    body.page-admin .admin-header {
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.page-admin .admin-header h2 {
+        max-width: 100%;
+        font-size: clamp(1.45rem, 6vw, 1.85rem);
+        line-height: 1.18;
+        overflow-wrap: anywhere;
+    }
+
+    body.page-admin .admin-variant-editor {
+        min-width: 0;
+        overflow-x: visible !important;
+    }
+
+    body.page-admin .admin-variant-column-labels,
+    body.page-admin .admin-variant-row {
+        min-width: 0 !important;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px;
+    }
+
+    body.page-admin .admin-variant-row .admin-form-group {
+        min-width: 0;
+    }
+
+    body.page-admin .admin-variant-row .admin-form-group select,
+    body.page-admin .admin-variant-row .admin-form-group input {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body.page-admin .admin-variant-row .admin-variant-remove {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    body.page-admin .admin-navigation {
+        max-width: 100%;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+}
+
+/* A clear, labelled route back to the storefront from administration. */
+body.page-admin .admin-back-to-store {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    border: 1px solid #dedbd4;
+    border-radius: 999px;
+    background: #fff;
+    color: #252525;
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+@media (max-width: 620px) {
+    body.page-admin .admin-header > .admin-back-to-store,
+    body.page-admin .admin-header > button {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+}
